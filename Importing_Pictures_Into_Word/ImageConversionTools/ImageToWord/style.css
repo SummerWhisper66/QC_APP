@@ -1,0 +1,132 @@
+/* General Widget Styling */
+QWidget {
+    color: black; /* Ensure text is readable, adjust if background needs dark text */
+}
+
+/* Input Fields, Spin Boxes, Combo Boxes */
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {
+    background-color: rgba(255, 255, 255, 0.5); /* Semi-transparent white */
+    border: 1px solid #bbb; /* Lighter border */
+    padding: 4px;
+    border-radius: 3px;
+    color: #333; /* Darker text for better readability on light background */
+}
+
+QComboBox::drop-down {
+    border: none; /* Remove border from dropdown arrow */
+}
+
+QComboBox::down-arrow {
+    image: url(down_arrow.png); /* Optional: custom arrow */
+    width: 12px;
+    height: 12px;
+}
+
+
+/* Labels - Keep background transparent by default */
+QLabel {
+    background-color: transparent;
+    /* color: white; */ /* Uncomment and set color if text needs to be white against dark background */
+     padding: 2px;
+}
+
+/* Buttons */
+QPushButton {
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f6f7fa, stop:1 #dadbde); /* Gradient background */
+    border: 1px solid #b0b0b0;
+    padding: 5px 12px;
+    border-radius: 4px;
+    color: #333;
+    min-width: 60px; /* Minimum width */
+}
+
+QPushButton:hover {
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #e0e1e6, stop:1 #c5c7ca); /* Darker gradient on hover */
+    border-color: #909090;
+}
+
+QPushButton:pressed {
+    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #c5c7ca, stop:1 #e0e1e6); /* Inverted gradient when pressed */
+    border-color: #707070;
+}
+
+QPushButton:disabled {
+    background-color: #d0d0d0; /* Grey out when disabled */
+    color: #888;
+    border-color: #c0c0c0;
+}
+
+
+/* Progress Bar */
+QProgressBar {
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.5); /* Semi-transparent background */
+    color: #333;
+}
+
+QProgressBar::chunk {
+    background-color: #5cb85c; /* Bootstrap success green */
+    border-radius: 4px; /* Rounded chunk */
+    margin: 1px; /* Small margin around the chunk */
+}
+
+/* Checkbox */
+QCheckBox {
+    background-color: transparent;
+    spacing: 5px; /* Space between checkbox and text */
+    /* color: white; */ /* Uncomment if text needs to be white */
+}
+
+QCheckBox::indicator {
+    width: 13px;
+    height: 13px;
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+QCheckBox::indicator:checked {
+    background-color: #5cb85c; /* Green when checked */
+    border-color: #4cae4c;
+    image: url(checkmark.png); /* Optional: custom checkmark */
+}
+
+QCheckBox::indicator:disabled {
+    background-color: #eee;
+    border-color: #ddd;
+}
+
+
+/* Style for the copyright label */
+QLabel#copyrightLabel {
+    color: white;
+    font-size: 9pt; /* Slightly smaller */
+    background-color: transparent; /* Ensure no background overrides */
+    padding: 5px; /* Add some padding */
+}
+
+/* Style for Language Label and Selector */
+QLabel#languageLabel {
+    background-color: transparent;
+    /* color: white; */ /* Set text color if needed */
+    padding-right: 5px;
+    font-weight: bold; /* Make label bold */
+}
+
+QComboBox#languageSelector {
+     min-width: 100px; /* Set a minimum width */
+     /* Inherits transparency from general QComboBox style */
+}
+
+/* Style for specific labels if needed */
+QLabel#folderInputLabel, QLabel#outputLabel, QLabel#compressLabel {
+    /* color: white; */ /* Example if white text is needed */
+    font-weight: bold;
+}
+
+/* Style for input lines placeholder text */
+QLineEdit {
+    /* color for placeholder text might need specific handling if default isn't good */
+}

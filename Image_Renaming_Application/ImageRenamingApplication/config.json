@@ -1,0 +1,24 @@
+{
+    "ui": {
+        "window_width": 1008,
+        "window_height": 748,
+        "theme": "default"
+    },
+    "processing": {
+        "default_prefix": "Image",
+        "default_start_number": 1,
+        "default_copy_files": true,
+        "preview_count": 5
+    },
+    "paths": {
+        "last_input_folder": "F:\\Python_Files\\image-renaming-application\\Test_Pictures\\Factory Large Goods",
+        "last_output_folder": "F:\\Python_Files\\image-renaming-application\\Test_Pictures\\输出文件夹"
+    },
+    "sorting": {
+        "default_sort_type": "BY_NATURAL_NAME",
+        "default_reverse": false
+    },
+    "language": {
+        "current_language": "zh_CN"
+    }
+}

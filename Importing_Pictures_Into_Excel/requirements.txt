@@ -1,0 +1,14 @@
+# 图片导入Excel应用程序 - 依赖包列表
+# 请使用 pip install -r requirements.txt 来安装这些依赖
+
+# PyQt5 - 用于GUI界面开发
+PyQt5>=5.15.0
+
+# Pillow - 用于图片处理
+Pillow>=8.0.0
+
+# openpyxl - 用于Excel文件操作
+openpyxl>=3.0.0
+
+# 可选依赖（用于更好的性能）
+# numpy>=1.21.0  # 如果需要更高性能的图片处理，可以取消注释 

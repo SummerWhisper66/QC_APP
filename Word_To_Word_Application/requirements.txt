@@ -1,0 +1,15 @@
+# WordToWord应用程序依赖包
+# 核心依赖
+PyQt5>=5.15.0
+python-docx>=0.8.11
+lxml>=4.6.0
+
+# 图像处理
+Pillow>=8.0.0
+
+# 日志和配置
+configparser>=5.0.0
+
+# 开发和测试依赖（可选）
+pytest>=6.0.0
+pytest-qt>=4.0.0
