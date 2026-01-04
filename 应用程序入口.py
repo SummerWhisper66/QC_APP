@@ -51,7 +51,7 @@ class ApplicationLauncher(QWidget):
         self.setFixedSize(800, 600)
         
         # 设置窗口图标
-        icon_path = os.path.join(os.path.dirname(__file__), 'Importing_Pictures_Into_Word', 'icon', '00002.png')
+        icon_path = os.path.join(os.path.dirname(__file__), 'icon', '00002.png')
         if os.path.exists(icon_path):
             self.setWindowIcon(QIcon(icon_path))
         
@@ -384,7 +384,19 @@ class ApplicationLauncher(QWidget):
                 sys.path.insert(0, app_dir)
             
             from CalculatorTools.ui.main_window import MainWindow
+            
+            # 加载计算器样式文件
+            style_path = os.path.join(app_dir, 'CalculatorTools', 'style.qss')
+            if os.path.exists(style_path):
+                with open(style_path, 'r', encoding='utf-8') as f:
+                    calculator_style = f.read()
+            else:
+                calculator_style = ""
+            
             window = MainWindow()
+            # 应用样式到计算器窗口
+            if calculator_style:
+                window.setStyleSheet(calculator_style)
             window.show()
             self.app_windows[app_name] = window
         except Exception as e:
