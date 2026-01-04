@@ -32,8 +32,9 @@ project_dir = os.path.join(current_dir, 'ImageCroppingApplication')
 sys.path.insert(0, project_dir)
 
 try:
-    from ui.main_window import MainWindow
-    from utils.logger import setup_logger
+    # 动态导入：路径已通过sys.path.insert添加，类型检查器无法静态解析
+    from ui.main_window import MainWindow  # type: ignore
+    from utils.logger import setup_logger  # type: ignore
     from PyQt5.QtWidgets import QApplication
     from PyQt5.QtCore import Qt
     from PyQt5.QtGui import QIcon
