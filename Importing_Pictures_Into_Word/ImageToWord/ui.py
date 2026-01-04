@@ -143,7 +143,7 @@ config, config_load_status = load_config()
 # Determine the directory containing ui.py
 UI_DIR = os.path.dirname(os.path.abspath(__file__))
 # Icon folder is in the same directory as ui.py (ImageToWord/icon/)
-ICON_PATH = os.path.join(UI_DIR, 'icon', '00002.png')
+ICON_PATH = os.path.join(UI_DIR, 'icon', 'cherry.png')
 # Background path will be constructed dynamically from config inside the class
 
 

@@ -3,6 +3,8 @@ ImportingPicturesIntoExcel 应用程序常量配置
 包含所有默认值、限制值和配置信息
 """
 
+import os
+
 # 应用程序基本信息
 APP_NAME = "图片导入Excel应用程序"
 major_version = 1
@@ -13,9 +15,12 @@ AUTHOR = "MiemieY"
 BUILD_DATE = "2025.01.04"
 COPYRIGHT_INFO = f"© 2024-2025 {AUTHOR}. All rights reserved."
 
-# 资源文件路径
-BACKGROUND_IMAGE_PATH = "ImportingPicturesIntoExcel/BackgroundImage/00008-137304993.png"
-ICON_PATH = "ImportingPicturesIntoExcel/icon/羊.png"
+# 资源文件路径 - 使用基于__file__的绝对路径，确保从不同入口启动时都能正确加载
+# constants.py位于ImportingPicturesIntoExcel/config/目录下
+# 向上两级目录到ImportingPicturesIntoExcel/目录
+IMPORTING_PICTURES_INTO_EXCEL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BACKGROUND_IMAGE_PATH = os.path.join(IMPORTING_PICTURES_INTO_EXCEL_DIR, 'BackgroundImage', '00008-137304993.png')
+ICON_PATH = os.path.join(IMPORTING_PICTURES_INTO_EXCEL_DIR, 'icon', 'miemiey.png')
 
 # 默认图片尺寸设置
 DEFAULT_TARGET_WIDTH = 2000

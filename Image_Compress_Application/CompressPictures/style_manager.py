@@ -50,13 +50,17 @@ class StyleManager:
     def set_background(self, bg_config: dict) -> bool:
         """设置背景图片"""
         try:
+            # 获取CompressPictures目录的绝对路径
+            # style_manager.py位于CompressPictures/目录下
+            compress_pictures_dir = os.path.dirname(os.path.abspath(__file__))
+            
             primary_bg_path = os.path.join(
-                os.path.dirname(__file__),
+                compress_pictures_dir,
                 bg_config.get('path', '')
             )
             
             fallback_bg_path = os.path.join(
-                os.path.dirname(__file__),
+                compress_pictures_dir,
                 bg_config.get('fallback_path', '')
             )
             
@@ -256,14 +260,14 @@ class StyleManager:
             from PyQt5.QtWidgets import QMessageBox
             from PyQt5.QtGui import QIcon
             
-            icon_path = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 
-                "icon", "00002.png"
-            )
+            # 获取CompressPictures目录的绝对路径
+            # style_manager.py位于CompressPictures/目录下
+            compress_pictures_dir = os.path.dirname(os.path.abspath(__file__))
+            icon_path = os.path.join(compress_pictures_dir, 'icon', 'eye.png')
             
             if os.path.exists(icon_path):
                 self.widget.setWindowIcon(QIcon(icon_path))
-                logger.info("窗口图标设置成功")
+                logger.info(f"窗口图标设置成功: {icon_path}")
             else:
                 logger.warning(f"图标文件不存在: {icon_path}")
                 # 可以选择显示警告或使用默认图标

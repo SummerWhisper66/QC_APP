@@ -711,7 +711,11 @@ class MainWindow(QMainWindow):
         
         # 设置窗口图标
         try:
-            self.setWindowIcon(QIcon(ICON_PATH))
+            if os.path.exists(ICON_PATH):
+                self.setWindowIcon(QIcon(ICON_PATH))
+                self.logger.info(f"图标加载成功: {ICON_PATH}")
+            else:
+                self.logger.warning(f"图标文件未找到: {ICON_PATH}")
         except Exception as e:
             self.logger.warning(f"设置窗口图标失败: {str(e)}")
     
@@ -735,18 +739,34 @@ class MainWindow(QMainWindow):
         painter = QPainter(self)
         
         try:
-            # 加载背景图片
-            background = QPixmap(BACKGROUND_IMAGE_PATH)
-            if not background.isNull():
-                # 缩放背景图片以适应窗口大小
-                scaled_background = background.scaled(
-                    self.size(),
-                    Qt.KeepAspectRatioByExpanding,
-                    Qt.SmoothTransformation
-                )
-                painter.drawPixmap(0, 0, scaled_background)
+            # 检查背景图片路径是否存在
+            if os.path.exists(BACKGROUND_IMAGE_PATH):
+                # 加载背景图片
+                background = QPixmap(BACKGROUND_IMAGE_PATH)
+                if not background.isNull():
+                    # 缩放背景图片以适应窗口大小
+                    scaled_background = background.scaled(
+                        self.size(),
+                        Qt.KeepAspectRatioByExpanding,
+                        Qt.SmoothTransformation
+                    )
+                    painter.drawPixmap(0, 0, scaled_background)
+                    # 只在第一次加载时记录日志，避免频繁记录
+                    if not hasattr(self, '_bg_image_loaded'):
+                        self.logger.info(f"背景图片加载成功: {BACKGROUND_IMAGE_PATH}")
+                        self._bg_image_loaded = True
+                else:
+                    if not hasattr(self, '_bg_image_error_logged'):
+                        self.logger.warning(f"背景图片文件无效: {BACKGROUND_IMAGE_PATH}")
+                        self._bg_image_error_logged = True
+            else:
+                if not hasattr(self, '_bg_image_error_logged'):
+                    self.logger.warning(f"背景图片文件未找到: {BACKGROUND_IMAGE_PATH}")
+                    self._bg_image_error_logged = True
         except Exception as e:
-            self.logger.warning(f"绘制背景图片失败: {str(e)}")
+            if not hasattr(self, '_bg_image_error_logged'):
+                self.logger.warning(f"绘制背景图片失败: {str(e)}")
+                self._bg_image_error_logged = True
         
         painter.end()
         super().paintEvent(event)
