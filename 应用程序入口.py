@@ -234,7 +234,12 @@ class ApplicationLauncher(QWidget):
                 self.app_windows[app_name] = None
         
         try:
-            app_dir = os.path.join(os.path.dirname(__file__), 'Importing_Pictures_Into_Word')
+            # 在打包后的exe中，使用sys._MEIPASS来找到数据文件
+            if hasattr(sys, 'frozen') and hasattr(sys, '_MEIPASS'):
+                base_path = sys._MEIPASS
+            else:
+                base_path = os.path.dirname(__file__)
+            app_dir = os.path.join(base_path, 'Importing_Pictures_Into_Word')
             if app_dir not in sys.path:
                 sys.path.insert(0, app_dir)
             
@@ -261,7 +266,12 @@ class ApplicationLauncher(QWidget):
                 self.app_windows[app_name] = None
         
         try:
-            app_dir = os.path.join(os.path.dirname(__file__), 'Importing_Pictures_Into_Excel')
+            # 在打包后的exe中，使用sys._MEIPASS来找到数据文件
+            if hasattr(sys, 'frozen') and hasattr(sys, '_MEIPASS'):
+                base_path = sys._MEIPASS
+            else:
+                base_path = os.path.dirname(__file__)
+            app_dir = os.path.join(base_path, 'Importing_Pictures_Into_Excel')
             if app_dir not in sys.path:
                 sys.path.insert(0, app_dir)
             
@@ -288,7 +298,12 @@ class ApplicationLauncher(QWidget):
                 self.app_windows[app_name] = None
         
         try:
-            app_dir = os.path.join(os.path.dirname(__file__), 'Image_Compress_Application')
+            # 在打包后的exe中，使用sys._MEIPASS来找到数据文件
+            if hasattr(sys, 'frozen') and hasattr(sys, '_MEIPASS'):
+                base_path = sys._MEIPASS
+            else:
+                base_path = os.path.dirname(__file__)
+            app_dir = os.path.join(base_path, 'Image_Compress_Application')
             compress_dir = os.path.join(app_dir, 'CompressPictures')
             
             for path in [app_dir, compress_dir]:
@@ -318,7 +333,12 @@ class ApplicationLauncher(QWidget):
                 self.app_windows[app_name] = None
         
         try:
-            app_dir = os.path.join(os.path.dirname(__file__), 'Image_Cropping_Application')
+            # 在打包后的exe中，使用sys._MEIPASS来找到数据文件
+            if hasattr(sys, 'frozen') and hasattr(sys, '_MEIPASS'):
+                base_path = sys._MEIPASS
+            else:
+                base_path = os.path.dirname(__file__)
+            app_dir = os.path.join(base_path, 'Image_Cropping_Application')
             project_dir = os.path.join(app_dir, 'ImageCroppingApplication')
             if project_dir not in sys.path:
                 sys.path.insert(0, project_dir)
@@ -346,7 +366,12 @@ class ApplicationLauncher(QWidget):
                 self.app_windows[app_name] = None
         
         try:
-            app_dir = os.path.join(os.path.dirname(__file__), 'Image_Renaming_Application')
+            # 在打包后的exe中，使用sys._MEIPASS来找到数据文件
+            if hasattr(sys, 'frozen') and hasattr(sys, '_MEIPASS'):
+                base_path = sys._MEIPASS
+            else:
+                base_path = os.path.dirname(__file__)
+            app_dir = os.path.join(base_path, 'Image_Renaming_Application')
             project_dir = os.path.join(app_dir, 'ImageRenamingApplication')
             if project_dir not in sys.path:
                 sys.path.insert(0, project_dir)
@@ -374,7 +399,12 @@ class ApplicationLauncher(QWidget):
                 self.app_windows[app_name] = None
         
         try:
-            app_dir = os.path.join(os.path.dirname(__file__), 'Word_To_Word_Application')
+            # 在打包后的exe中，使用sys._MEIPASS来找到数据文件
+            if hasattr(sys, 'frozen') and hasattr(sys, '_MEIPASS'):
+                base_path = sys._MEIPASS
+            else:
+                base_path = os.path.dirname(__file__)
+            app_dir = os.path.join(base_path, 'Word_To_Word_Application')
             if app_dir not in sys.path:
                 sys.path.insert(0, app_dir)
             
@@ -401,7 +431,12 @@ class ApplicationLauncher(QWidget):
                 self.app_windows[app_name] = None
         
         try:
-            app_dir = os.path.join(os.path.dirname(__file__), 'Calculator_Tools')
+            # 在打包后的exe中，使用sys._MEIPASS来找到数据文件
+            if hasattr(sys, 'frozen') and hasattr(sys, '_MEIPASS'):
+                base_path = sys._MEIPASS
+            else:
+                base_path = os.path.dirname(__file__)
+            app_dir = os.path.join(base_path, 'Calculator_Tools')
             if app_dir not in sys.path:
                 sys.path.insert(0, app_dir)
             

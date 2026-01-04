@@ -26,6 +26,36 @@ except Exception as e:
     pyqt5_binaries = []
     pyqt5_hiddenimports = []
 
+# 收集Pillow (PIL)的所有文件
+try:
+    pillow_datas, pillow_binaries, pillow_hiddenimports = collect_all('PIL')
+    print(f"成功收集Pillow: {len(pillow_datas)}个数据文件, {len(pillow_binaries)}个二进制文件, {len(pillow_hiddenimports)}个隐藏导入")
+except Exception as e:
+    print(f"Warning: collect_all('PIL') failed: {e}")
+    pillow_datas = []
+    pillow_binaries = []
+    pillow_hiddenimports = []
+
+# 收集python-docx的所有文件
+try:
+    docx_datas, docx_binaries, docx_hiddenimports = collect_all('docx')
+    print(f"成功收集python-docx: {len(docx_datas)}个数据文件, {len(docx_binaries)}个二进制文件, {len(docx_hiddenimports)}个隐藏导入")
+except Exception as e:
+    print(f"Warning: collect_all('docx') failed: {e}")
+    docx_datas = []
+    docx_binaries = []
+    docx_hiddenimports = []
+
+# 收集openpyxl的所有文件
+try:
+    openpyxl_datas, openpyxl_binaries, openpyxl_hiddenimports = collect_all('openpyxl')
+    print(f"成功收集openpyxl: {len(openpyxl_datas)}个数据文件, {len(openpyxl_binaries)}个二进制文件, {len(openpyxl_hiddenimports)}个隐藏导入")
+except Exception as e:
+    print(f"Warning: collect_all('openpyxl') failed: {e}")
+    openpyxl_datas = []
+    openpyxl_binaries = []
+    openpyxl_hiddenimports = []
+
 # 收集所有子应用程序的模块
 # 定义各个子应用程序的包名
 sub_app_modules = [
@@ -65,10 +95,16 @@ pathex_list = [
 a = Analysis(
     ['应用程序入口.py'],
     pathex=pathex_list,
-    binaries=pyqt5_binaries,  # 使用收集到的PyQt5二进制文件
+    binaries=pyqt5_binaries + pillow_binaries + docx_binaries + openpyxl_binaries,  # 使用收集到的所有二进制文件
     datas=[
         # PyQt5数据文件（包括Qt插件等）- 使用展开操作符添加
         *pyqt5_datas,
+        # Pillow数据文件 - 使用展开操作符添加
+        *pillow_datas,
+        # python-docx数据文件 - 使用展开操作符添加
+        *docx_datas,
+        # openpyxl数据文件 - 使用展开操作符添加
+        *openpyxl_datas,
         # 背景图片
         ('Background_Image', 'Background_Image'),
         # 主程序图标文件
@@ -96,10 +132,53 @@ a = Analysis(
         ('Importing_Pictures_Into_Word/ImageToWord/style.css', 'Importing_Pictures_Into_Word/ImageToWord'),
         ('Image_Compress_Application/CompressPictures/styles.css', 'Image_Compress_Application/CompressPictures'),
         ('Image_Cropping_Application/ImageCroppingApplication/ui/styles.py', 'Image_Cropping_Application/ImageCroppingApplication/ui'),
+        # 包含各个子应用程序的Python文件目录（确保动态导入能找到模块）
+        ('Importing_Pictures_Into_Word/ImageToWord', 'Importing_Pictures_Into_Word/ImageToWord'),
+        ('Importing_Pictures_Into_Excel/ImportingPicturesIntoExcel', 'Importing_Pictures_Into_Excel/ImportingPicturesIntoExcel'),
+        ('Image_Compress_Application/CompressPictures', 'Image_Compress_Application/CompressPictures'),
+        ('Image_Cropping_Application/ImageCroppingApplication', 'Image_Cropping_Application/ImageCroppingApplication'),
+        ('Image_Renaming_Application/ImageRenamingApplication', 'Image_Renaming_Application/ImageRenamingApplication'),
+        ('Word_To_Word_Application/WordToWord', 'Word_To_Word_Application/WordToWord'),
+        ('Calculator_Tools/CalculatorTools', 'Calculator_Tools/CalculatorTools'),
     ],
     hiddenimports=[
         # PyQt5相关（使用collect_all收集的所有隐藏导入）- 使用展开操作符添加
         *pyqt5_hiddenimports,
+        # Pillow (PIL) 相关（使用collect_all收集的所有隐藏导入）- 使用展开操作符添加
+        *pillow_hiddenimports,
+        # python-docx相关（使用collect_all收集的所有隐藏导入）- 使用展开操作符添加
+        *docx_hiddenimports,
+        # openpyxl相关（使用collect_all收集的所有隐藏导入）- 使用展开操作符添加
+        *openpyxl_hiddenimports,
+        # 标准库模块（确保被包含）
+        'json',
+        'logging',
+        'logging.handlers',
+        'logging.config',
+        'configparser',
+        'collections',
+        'collections.abc',
+        'datetime',
+        'pathlib',
+        'io',
+        'traceback',
+        'PIL',
+        'PIL.Image',
+        'PIL.ExifTags',
+        # python-docx模块
+        'docx',
+        'docx.shared',
+        'docx.enum',
+        'docx.enum.text',
+        'docx.oxml',
+        'docx.oxml.ns',
+        # openpyxl模块
+        'openpyxl',
+        'openpyxl.workbook',
+        'openpyxl.worksheet',
+        'openpyxl.cell',
+        'openpyxl.styles',
+        'openpyxl.drawing',
         # 使用collect_submodules收集的所有子模块
         *all_submodules,
         # 各应用程序模块（显式列出关键模块，确保被包含）
