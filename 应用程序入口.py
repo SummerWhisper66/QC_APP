@@ -11,6 +11,7 @@ Application Launcher - Unified Management for All Applications
 
 import sys
 import os
+import traceback
 
 # 设置Qt插件路径（必须在导入PyQt5之前设置）
 # 修复Qt平台插件找不到的问题
@@ -29,7 +30,7 @@ else:
         pass
 
 from PyQt5.QtWidgets import (QApplication, QWidget, QPushButton, QVBoxLayout, 
-                             QHBoxLayout, QLabel, QDesktopWidget, QMessageBox)
+                             QHBoxLayout, QLabel, QMessageBox)
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap, QIcon, QPalette, QBrush
 
@@ -211,8 +212,9 @@ class ApplicationLauncher(QWidget):
             try:
                 self.app_windows[app_name].close()
                 self.app_windows[app_name].deleteLater()
-            except:
-                pass
+            except Exception as e:
+                # 静默处理关闭窗口时的异常，避免影响其他窗口的关闭
+                print(f"关闭窗口 {app_name} 时出错: {e}")
             finally:
                 self.app_windows[app_name] = None
     
@@ -226,7 +228,9 @@ class ApplicationLauncher(QWidget):
                     self.app_windows[app_name].raise_()
                     self.app_windows[app_name].activateWindow()
                     return
-            except:
+            except Exception as e:
+                # 窗口对象可能已失效，重置为None以便重新创建
+                print(f"激活窗口 {app_name} 时出错: {e}")
                 self.app_windows[app_name] = None
         
         try:
@@ -234,7 +238,8 @@ class ApplicationLauncher(QWidget):
             if app_dir not in sys.path:
                 sys.path.insert(0, app_dir)
             
-            from ImageToWord.ui import ImportingPicturesIntoWordApp
+            # 动态导入：路径已添加到sys.path，linter无法静态解析
+            from ImageToWord.ui import ImportingPicturesIntoWordApp  # type: ignore
             window = ImportingPicturesIntoWordApp()
             window.show()
             self.app_windows[app_name] = window
@@ -250,7 +255,9 @@ class ApplicationLauncher(QWidget):
                     self.app_windows[app_name].raise_()
                     self.app_windows[app_name].activateWindow()
                     return
-            except:
+            except Exception as e:
+                # 窗口对象可能已失效，重置为None以便重新创建
+                print(f"激活窗口 {app_name} 时出错: {e}")
                 self.app_windows[app_name] = None
         
         try:
@@ -258,7 +265,8 @@ class ApplicationLauncher(QWidget):
             if app_dir not in sys.path:
                 sys.path.insert(0, app_dir)
             
-            from ImportingPicturesIntoExcel.ui.main_window import MainWindow
+            # 动态导入：路径已添加到sys.path，linter无法静态解析
+            from ImportingPicturesIntoExcel.ui.main_window import MainWindow  # type: ignore
             window = MainWindow()
             window.show()
             self.app_windows[app_name] = window
@@ -274,7 +282,9 @@ class ApplicationLauncher(QWidget):
                     self.app_windows[app_name].raise_()
                     self.app_windows[app_name].activateWindow()
                     return
-            except:
+            except Exception as e:
+                # 窗口对象可能已失效，重置为None以便重新创建
+                print(f"激活窗口 {app_name} 时出错: {e}")
                 self.app_windows[app_name] = None
         
         try:
@@ -285,7 +295,8 @@ class ApplicationLauncher(QWidget):
                 if path not in sys.path:
                     sys.path.insert(0, path)
             
-            from CompressPictures.main_window import ImageResizerApp
+            # 动态导入：路径已添加到sys.path，linter无法静态解析
+            from CompressPictures.main_window import ImageResizerApp  # type: ignore
             window = ImageResizerApp()
             window.show()
             self.app_windows[app_name] = window
@@ -301,7 +312,9 @@ class ApplicationLauncher(QWidget):
                     self.app_windows[app_name].raise_()
                     self.app_windows[app_name].activateWindow()
                     return
-            except:
+            except Exception as e:
+                # 窗口对象可能已失效，重置为None以便重新创建
+                print(f"激活窗口 {app_name} 时出错: {e}")
                 self.app_windows[app_name] = None
         
         try:
@@ -310,7 +323,8 @@ class ApplicationLauncher(QWidget):
             if project_dir not in sys.path:
                 sys.path.insert(0, project_dir)
             
-            from ui.main_window import MainWindow
+            # 动态导入：路径已添加到sys.path，linter无法静态解析
+            from ui.main_window import MainWindow  # type: ignore
             window = MainWindow()
             window.show()
             self.app_windows[app_name] = window
@@ -326,7 +340,9 @@ class ApplicationLauncher(QWidget):
                     self.app_windows[app_name].raise_()
                     self.app_windows[app_name].activateWindow()
                     return
-            except:
+            except Exception as e:
+                # 窗口对象可能已失效，重置为None以便重新创建
+                print(f"激活窗口 {app_name} 时出错: {e}")
                 self.app_windows[app_name] = None
         
         try:
@@ -335,7 +351,8 @@ class ApplicationLauncher(QWidget):
             if project_dir not in sys.path:
                 sys.path.insert(0, project_dir)
             
-            from UI.MainWindow import MainWindow
+            # 动态导入：路径已添加到sys.path，linter无法静态解析
+            from UI.MainWindow import MainWindow  # type: ignore
             window = MainWindow()
             window.show()
             self.app_windows[app_name] = window
@@ -351,7 +368,9 @@ class ApplicationLauncher(QWidget):
                     self.app_windows[app_name].raise_()
                     self.app_windows[app_name].activateWindow()
                     return
-            except:
+            except Exception as e:
+                # 窗口对象可能已失效，重置为None以便重新创建
+                print(f"激活窗口 {app_name} 时出错: {e}")
                 self.app_windows[app_name] = None
         
         try:
@@ -359,7 +378,8 @@ class ApplicationLauncher(QWidget):
             if app_dir not in sys.path:
                 sys.path.insert(0, app_dir)
             
-            from WordToWord.ui.main_window import MainWindow
+            # 动态导入：路径已添加到sys.path，linter无法静态解析
+            from WordToWord.ui.main_window import MainWindow  # type: ignore
             window = MainWindow()
             window.show()
             self.app_windows[app_name] = window
@@ -375,7 +395,9 @@ class ApplicationLauncher(QWidget):
                     self.app_windows[app_name].raise_()
                     self.app_windows[app_name].activateWindow()
                     return
-            except:
+            except Exception as e:
+                # 窗口对象可能已失效，重置为None以便重新创建
+                print(f"激活窗口 {app_name} 时出错: {e}")
                 self.app_windows[app_name] = None
         
         try:
@@ -383,7 +405,8 @@ class ApplicationLauncher(QWidget):
             if app_dir not in sys.path:
                 sys.path.insert(0, app_dir)
             
-            from CalculatorTools.ui.main_window import MainWindow
+            # 动态导入：路径已添加到sys.path，linter无法静态解析
+            from CalculatorTools.ui.main_window import MainWindow  # type: ignore
             
             # 加载计算器样式文件
             style_path = os.path.join(app_dir, 'CalculatorTools', 'style.qss')
@@ -426,7 +449,6 @@ def main():
         return app.exec_()
     except Exception as e:
         print(f"程序启动失败: {e}")
-        import traceback
         traceback.print_exc()
         return 1
 
