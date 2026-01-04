@@ -23,9 +23,14 @@ class MainWindow(QMainWindow):
     def initUI(self):
         # 设置窗口标题和图标
         self.setWindowTitle('计算器')
-        icon_path = os.path.join('CalculatorTools', 'icon', '白猫.png')
+        # 获取CalculatorTools目录的绝对路径
+        calculator_tools_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        icon_path = os.path.join(calculator_tools_dir, 'icon', '白猫.png')
         if os.path.exists(icon_path):
             self.setWindowIcon(QIcon(icon_path))
+            self.logger.info(f"图标加载成功: {icon_path}")
+        else:
+            self.logger.warning(f"图标文件未找到: {icon_path}")
         
         # 设置窗口大小
         self.setFixedSize(400, 600)
@@ -125,15 +130,17 @@ class MainWindow(QMainWindow):
         main_layout.addLayout(button_grid)
         
         # 设置背景图片（QPalette方式，兼容中文路径）
-        background_path = os.path.abspath(os.path.join('CalculatorTools', 'BackgroundImage', '00104-3800020269.png'))
+        # 使用与图标相同的路径基准
+        background_path = os.path.join(calculator_tools_dir, 'BackgroundImage', '00104-3800020269.png')
         if os.path.exists(background_path):
             palette = QPalette()
             pixmap = QPixmap(background_path)
             pixmap = pixmap.scaled(self.size(), Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
             palette.setBrush(QPalette.Window, QBrush(pixmap))
             self.setPalette(palette)
+            self.logger.info(f"背景图片加载成功: {background_path}")
         else:
-            print(f'背景图片未找到: {background_path}')
+            self.logger.warning(f"背景图片未找到: {background_path}")
     
     def input_number(self, number):
         if self.result_shown:

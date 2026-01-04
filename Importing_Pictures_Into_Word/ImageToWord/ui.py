@@ -142,11 +142,8 @@ config, config_load_status = load_config()
 
 # Determine the directory containing ui.py
 UI_DIR = os.path.dirname(os.path.abspath(__file__))
-# Go up two levels to find the main project root (where 'icon' folder resides)
-MAIN_PROJECT_ROOT = os.path.dirname(os.path.dirname(UI_DIR))
-
-# Construct absolute paths for resources
-ICON_PATH = os.path.join(MAIN_PROJECT_ROOT, 'icon', '00002.png') # Corrected Icon Path
+# Icon folder is in the same directory as ui.py (ImageToWord/icon/)
+ICON_PATH = os.path.join(UI_DIR, 'icon', '00002.png')
 # Background path will be constructed dynamically from config inside the class
 
 
@@ -171,8 +168,9 @@ class ImportingPicturesIntoWordApp(QWidget):
         # Try to load icon using the absolute path
         if os.path.exists(ICON_PATH):
             self.setWindowIcon(QIcon(ICON_PATH))
+            logger.info(f"图标加载成功: {ICON_PATH}")
         else:
-            print(f"无法找到窗口图标: {ICON_PATH}")
+            logger.warning(f"无法找到窗口图标: {ICON_PATH}")
             # 图标不存在时弹出警告提示
             error_title = self.config.get('LANG', {}).get(self.current_language, {}).get('icon_error_title', '图标缺失')
             error_text = self.config.get('LANG', {}).get(self.current_language, {}).get('icon_error_text', 
@@ -186,12 +184,12 @@ class ImportingPicturesIntoWordApp(QWidget):
             absolute_bg_path = os.path.join(UI_DIR, relative_bg_path)
             if os.path.exists(absolute_bg_path):
                 self.background_pixmap = QPixmap(absolute_bg_path)
-                print(f"成功加载背景图片: {absolute_bg_path}") # Add success message
+                logger.info(f"成功加载背景图片: {absolute_bg_path}")
             else:
-                print(f"错误：无法找到配置文件中指定的背景图片: {absolute_bg_path}")
+                logger.warning(f"错误：无法找到配置文件中指定的背景图片: {absolute_bg_path}")
                 self.background_pixmap = None # Set to None if file not found
         else:
-            print("错误：配置文件中未找到 'background_image_path' 或路径为空。")
+            logger.warning("错误：配置文件中未找到 'background_image_path' 或路径为空。")
             self.background_pixmap = None # Set to None if key missing or empty
 
         # Show warning if background image failed to load
