@@ -54,6 +54,8 @@ if errorlevel 1 (
 echo.
 
 echo [2/3] 清理之前的构建文件...
+REM 切换到脚本目录，确保清理正确的目录
+cd /d "%SCRIPT_DIR%"
 if exist "build" (
     rmdir /s /q "build"
     echo [信息] 已删除build目录
@@ -71,6 +73,8 @@ echo 如果遇到Qt插件路径错误，这是PyInstaller处理中文路径的�
 echo 建议将项目移动到不包含中文的路径，或使用英文路径创建conda环境
 echo.
 REM 使用spec文件打包（spec文件中已配置收集PyQt5）
+REM 确保在脚本目录下执行打包命令
+cd /d "%SCRIPT_DIR%"
 "%PYTHON_EXE%" -m PyInstaller "%SPEC_FILE%" --clean --noconfirm
 
 if errorlevel 1 (

@@ -3,9 +3,17 @@
 # PyInstaller Configuration File - Application Launcher Build Config
 
 import os
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 block_cipher = None
+
+# 获取项目根目录（spec文件所在目录）
+# 在PyInstaller中，SPECPATH是内置变量
+try:
+    project_root = os.path.dirname(os.path.abspath(SPECPATH))
+except NameError:
+    # 如果SPECPATH不存在，使用当前工作目录
+    project_root = os.getcwd()
 
 # 手动收集PyQt5的所有文件，避免中文路径问题
 # 使用collect_all函数收集PyQt5的所有子模块、数据文件和二进制文件
@@ -18,18 +26,55 @@ except Exception as e:
     pyqt5_binaries = []
     pyqt5_hiddenimports = []
 
+# 收集所有子应用程序的模块
+# 定义各个子应用程序的包名
+sub_app_modules = [
+    'ImageToWord',  # Importing_Pictures_Into_Word
+    'ImportingPicturesIntoExcel',
+    'CompressPictures',  # Image_Compress_Application
+    'WordToWord',
+    'CalculatorTools',
+]
+
+# 收集所有子模块
+all_submodules = []
+for module in sub_app_modules:
+    try:
+        submodules = collect_submodules(module)
+        all_submodules.extend(submodules)
+        print(f"成功收集 {module} 的子模块: {len(submodules)} 个")
+    except Exception as e:
+        print(f"Warning: 收集 {module} 子模块失败: {e}，将使用手动添加的模块列表")
+
+# 注意：各个子应用程序的Python文件会通过pathex和hiddenimports被包含
+# 不需要将它们作为数据文件包含（数据文件不会被Python解释器执行）
+
+# 添加各个子应用程序目录到pathex，确保动态导入能找到模块
+pathex_list = [
+    os.path.join(project_root, 'Importing_Pictures_Into_Word'),
+    os.path.join(project_root, 'Importing_Pictures_Into_Excel'),
+    os.path.join(project_root, 'Image_Compress_Application'),
+    os.path.join(project_root, 'Image_Compress_Application', 'CompressPictures'),
+    os.path.join(project_root, 'Image_Cropping_Application', 'ImageCroppingApplication'),
+    os.path.join(project_root, 'Image_Renaming_Application', 'ImageRenamingApplication'),
+    os.path.join(project_root, 'Word_To_Word_Application'),
+    os.path.join(project_root, 'Calculator_Tools'),
+]
+
 # 数据分析块
 a = Analysis(
     ['应用程序入口.py'],
-    pathex=[],
+    pathex=pathex_list,
     binaries=pyqt5_binaries,  # 使用收集到的PyQt5二进制文件
     datas=[
         # PyQt5数据文件（包括Qt插件等）- 使用展开操作符添加
         *pyqt5_datas,
         # 背景图片
         ('Background_Image', 'Background_Image'),
+        # 主程序图标文件
+        ('icon', 'icon'),
         # 图标文件
-        ('Importing_Pictures_Into_Word/icon', 'Importing_Pictures_Into_Word/icon'),
+        ('Importing_Pictures_Into_Word/ImageToWord/icon', 'Importing_Pictures_Into_Word/ImageToWord/icon'),
         # 各应用程序的资源文件（图标、背景图等）
         ('Image_Compress_Application/CompressPictures/BackgroundImage', 'Image_Compress_Application/CompressPictures/BackgroundImage'),
         ('Image_Cropping_Application/ImageCroppingApplication/icon', 'Image_Cropping_Application/ImageCroppingApplication/icon'),
@@ -55,13 +100,19 @@ a = Analysis(
     hiddenimports=[
         # PyQt5相关（使用collect_all收集的所有隐藏导入）- 使用展开操作符添加
         *pyqt5_hiddenimports,
-        # 各应用程序模块
+        # 使用collect_submodules收集的所有子模块
+        *all_submodules,
+        # 各应用程序模块（显式列出关键模块，确保被包含）
+        'ImageToWord',
         'ImageToWord.ui',
         'ImageToWord.core',
         'ImageToWord.logger_config',
+        'ImportingPicturesIntoExcel',
+        'ImportingPicturesIntoExcel.ui',
         'ImportingPicturesIntoExcel.ui.main_window',
         'ImportingPicturesIntoExcel.core',
         'ImportingPicturesIntoExcel.utils',
+        'CompressPictures',
         'CompressPictures.main_window',
         'CompressPictures.CompressImagesCore',
         'CompressPictures.config_manager',
@@ -72,23 +123,32 @@ a = Analysis(
         'CompressPictures.ui_components',
         'CompressPictures.UnifiedWorker',
         'CompressPictures.logger_config',
-        'ui.main_window',  # Image_Cropping_Application
+        'ui',  # Image_Cropping_Application
+        'ui.main_window',
         'ui.canvas_dialog',
         'ui.message_boxes',
         'ui.styles',
+        'core',  # Image_Cropping_Application
         'core.image_processor',
         'core.crop_shapes',
+        'utils',  # Image_Cropping_Application
         'utils.logger',
         'utils.helpers',
-        'UI.MainWindow',  # Image_Renaming_Application
+        'UI',  # Image_Renaming_Application
+        'UI.MainWindow',
+        'Core',  # Image_Renaming_Application
         'Core.Logger',
         'Core.Config',
         'Core.FileProcessor',
         'Core.Language',
         'Core.SortingAlgorithms',
+        'WordToWord',
+        'WordToWord.ui',
         'WordToWord.ui.main_window',
         'WordToWord.core',
         'WordToWord.utils',
+        'CalculatorTools',
+        'CalculatorTools.ui',
         'CalculatorTools.ui.main_window',
         'CalculatorTools.core',
         'CalculatorTools.utils',
@@ -149,5 +209,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=None,  # 可以指定图标文件路径，例如: 'icon.ico'
+    # 注意：PyInstaller的icon参数需要ICO文件，PNG文件可能无法使用
+    # 如果需要图标，请将icon/00002.png转换为ICO格式，或创建icon.ico文件
+    icon=None,  # 暂时不设置图标（需要ICO格式文件）
 )

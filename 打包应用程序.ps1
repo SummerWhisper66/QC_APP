@@ -53,22 +53,30 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ""
 
 Write-Host "[2/3] 清理之前的构建文件..." -ForegroundColor Green
-if (Test-Path "build") {
-    Remove-Item -Path "build" -Recurse -Force
+# 切换到脚本目录，确保清理正确的目录
+Set-Location $ScriptDir
+$BuildPath = Join-Path $ScriptDir "build"
+$DistPath = Join-Path $ScriptDir "dist"
+if (Test-Path $BuildPath) {
+    Remove-Item -Path $BuildPath -Recurse -Force
     Write-Host "[信息] 已删除build目录" -ForegroundColor Yellow
 }
-if (Test-Path "dist") {
-    Remove-Item -Path "dist" -Recurse -Force
+if (Test-Path $DistPath) {
+    Remove-Item -Path $DistPath -Recurse -Force
     Write-Host "[信息] 已删除dist目录" -ForegroundColor Yellow
 }
 Write-Host ""
 
 Write-Host "[3/3] 开始打包应用程序..." -ForegroundColor Green
 Write-Host "这可能需要几分钟时间，请耐心等待..." -ForegroundColor Yellow
-Write-Host "注意：spec文件中已配置自动收集PyQt5文件，避免中文路径问题" -ForegroundColor Cyan
+Write-Host "注意：spec文件中已配置自动收集PyQt5文件" -ForegroundColor Cyan
+Write-Host "如果遇到Qt插件路径错误，这是PyInstaller处理中文路径的已知问题" -ForegroundColor Cyan
+Write-Host "建议将项目移动到不包含中文的路径，或使用英文路径创建conda环境" -ForegroundColor Cyan
 Write-Host ""
 
 # 使用spec文件打包（spec文件中已配置收集PyQt5）
+# 确保在脚本目录下执行打包命令
+Set-Location $ScriptDir
 & $PythonExe -m PyInstaller $SpecFile --clean --noconfirm
 
 if ($LASTEXITCODE -ne 0) {
