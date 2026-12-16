@@ -1,0 +1,72 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# 项目规则入口
+
+规则源：`.ai/rules/`（唯一事实来源）。禁止在本文件或他处复制规则正文。
+
+## 常驻（每次会话必读）
+@.ai/rules/00-core.md
+@.ai/rules/01-project.md
+@.ai/rules/90-ai-workflow.md
+
+## 按需（命中场景时 Read，禁止预加载全部）
+架构 10 ｜ 前后端边界 11 ｜ 跨端 12 ｜ 路径复现 13 ｜ 环境 14 ｜ 配置开关 15 ｜ 无障碍 16
+接口 20 ｜ 前端 21 ｜ 后端 22 ｜ 数据库 23 ｜ 性能 24 ｜ 缓存 25 ｜ 异步任务 26
+文件存储 27 ｜ 第三方集成 28 ｜ 交互状态 29
+代码总纲 30 ｜ 安全 31 ｜ 测试 32 ｜ 日志 33 ｜ 时间编码 34
+命名 35 ｜ 注释 36 ｜ 错误处理 37 ｜ 结构复杂度 38 ｜ 类型建模 39
+语言：TS 50 ｜ Python 51 ｜ 其他 52
+Git 40 ｜ 依赖 41 ｜ CI发布 42 ｜ 文档 43 ｜ 运维恢复 44 ｜ 评审清单 45 ｜ 技术债 46 ｜ 数据治理 47
+术语表 02 ｜ 上下文与交接 91 ｜ 规则维护 92
+
+写代码时必读组合：30 + 35 + 37 + 38 + 对应语言文件（其余按需）。
+交付前必读：45（评审清单）。
+
+优先级：90 > 00 > 专项规则 > 语言社区惯例。规则与需求冲突时：先提问，不擅自决定。
+
+> ⚠️ 注意：`01-project.md` 已按本项目改写为真实事实卡；其余专项规则（10/11/12/20/22 等 Web/后端类）仍是未定制的通用模板，与下方真实情况冲突时以 `01-project.md`、本文件和实际代码为准。00-core / 90-ai-workflow / 91-ai-context 中的工作方式要求（中文交流、最小 diff、改动前确认）是有效的。
+
+---
+
+## 项目是什么
+
+「应用程序启动器」（原目录名「综合项目_验货APP」）：一个 PyQt5 桌面工具箱，把 7 个独立的办公辅助小工具（图片导入 Word/Excel、压缩/裁剪/重命名图片、Word 文档合并、计算器工具）聚合在一个启动器窗口下，并可整体打包为单个 exe 分发。
+
+## 常用命令
+
+环境是仓库内自带的 conda 目录 `.conda/`（Python 3.11.14），**不要**用系统 Python，也无需 `conda activate`：
+
+```bash
+# 启动启动器（等价于双击 启动应用程序.bat）
+.conda/python.exe 应用程序入口.py
+
+# 安装/更新依赖（根 requirements.txt 是统一来源；各子应用另有自己的 requirements.txt）
+.conda/python.exe -m pip install -r requirements.txt
+
+# 打包单文件 exe → dist/应用程序启动器.exe（等价于 打包应用程序.bat，bat 会先清空 build/ 和 dist/）
+.conda/python.exe -m PyInstaller build_exe.spec --clean --noconfirm
+
+# 单独运行某个子应用（每个子应用都有独立入口脚本）
+.conda/python.exe Image_Cropping_Application/ImageCroppingApplication.py
+.conda/python.exe Word_To_Word_Application/WordToWordApplication.py
+```
+
+测试：仓库没有统一的 pytest 套件。各子应用包内的 `*_TestCode/` 目录是一批可独立运行的手写测试/验证脚本（`python <脚本>.py` 直接跑）；`Test/` 和 `测试用图片原图/` 是输入图片夹具。
+
+## 架构要点
+
+- **同进程加载，不是多进程**：[应用程序入口.py](应用程序入口.py) 的 `ApplicationLauncher` 只有一个 QApplication。每个按钮的 `launch_*()` 方法把子应用目录 `sys.path.insert(0, ...)`，再动态 import 其主窗口类，实例存入 `self.app_windows` dict（已打开则 raise 而非重建）。7 个 `launch_*` 是高度重复的样板代码。
+- **新增子应用要同步改三处**：① 启动器加按钮 + `launch_*` 方法；② [build_exe.spec](build_exe.spec) 的 `pathex_list`、`hiddenimports`、`datas`；③ 打包说明。spec 里子应用源码目录**同时**作为 hiddenimports 和 datas 被打进 exe（datas 那份是给 `_MEIPASS` 下运行时找文件用的），改包名/目录名会导致打包后运行时静默找不到模块。
+- **frozen 双模式路径**：入口文件顶部必须在 import PyQt5 之前根据 `sys.frozen` 设置 `QT_PLUGIN_PATH`（打包态指向 `sys._MEIPASS`）；所有资源（config.json、样式、图标）定位同样分「开发态 `__file__` / 打包态 `sys._MEIPASS`」两条路。写新代码沿用这个分支模式。
+- **顶层模块名冲突是真实的坑**：裁剪应用把自己的包目录加入 path 后以顶层名 `ui`/`core`/`utils` 导入（入口是 `from ui.main_window import MainWindow`），重命名应用用大写 `UI`/`Core`。新子应用若也用裸顶层名，会和已加载进 `sys.modules` 的旧模块串包。
+- **重复代码**：`Image_Compress_Application/CompressPictures/` 在 `Importing_Pictures_Into_Word/ImageConversionTools/CompressPictures/` 有一份**已分叉**的副本（style_manager.py 内容不同，icon 只存在于前者）。改压缩核心逻辑时先确认要改哪一份、是否两份都要改。
+- **子应用内部约定**：包内 `core/`（业务逻辑）、`ui/`（窗口/对话框，弹框单独成文件）、`utils/`（logger 等），持久化配置放包内 `config.json`，样式用 .qss/.css 或 Python 内嵌样式串。目录大小写不统一（`ui` vs `UI`、`main_window.py` vs `MainWindow.py`），改动时随应用就地保持一致，别顺手改名。
+- **Word 合并应用**（Word_To_Word_Application）有额外的场景规则文档 [.augment/rules/](Word_To_Word_Application/.augment/rules/)（场景一~八的匹配/插入策略）和其项目级约定：改完文件要更新其 README.md 的项目结构；不许动既有测试文档和核心配置。
+
+## 其它约定
+
+- 交流用中文；仓库 git 提交历史实际为「中文 + YYMMDD 日期前缀」（如 `260105修复了...`），与模板规则"提交信息用英文"不符——沿用仓库现状或与用户确认。
+- 项目曾位于中文路径导致 PyInstaller Qt 插件损坏报错，现路径为英文。若在别的机器上中文路径下打包复发此问题，看 [打包说明_中文路径问题.md](打包说明_中文路径问题.md)。
+- `.conda/`、`build/`、`dist/` 是环境/构建产物目录，不要检索、修改或提交其中的文件。

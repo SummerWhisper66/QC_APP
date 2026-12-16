@@ -1,0 +1,6 @@
+---
+description: 错误处理规则
+globs: ["**/*service*", "**/*controller*", "**/api/**"]
+alwaysApply: false
+---
+读取 `.ai/rules/37-error-handling.md` 并遵守。

@@ -1,0 +1,6 @@
+---
+description: 异步任务/事件/定时规则
+globs: ["**/jobs/**", "**/tasks/**", "**/workers/**"]
+alwaysApply: false
+---
+读取 `.ai/rules/26-async-jobs.md` 并遵守。

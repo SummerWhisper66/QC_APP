@@ -1,0 +1,5 @@
+---
+description: 提交/交付前读取
+alwaysApply: false
+---
+读取 `.ai/rules/45-review-checklist.md` 并逐条核对。

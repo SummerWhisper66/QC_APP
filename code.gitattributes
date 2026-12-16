@@ -1,0 +1,7 @@
+# .gitattributes
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.bat text eol=crlf
+*.sh text eol=lf

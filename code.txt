@@ -1,0 +1,52 @@
+project-root/
+├─ CLAUDE.md                 # Claude Code 入口（索引，~25行）
+├─ AGENTS.md                 # 其他工具通用入口（3行，指向 CLAUDE.md）
+├─ .cursor/rules/            # Cursor 适配器（薄壳，0x 常驻，1x–4x 按 globs 触发，5x 语言按文件类型）
+├─ .ai/rules/                # ★ 唯一规则源
+│   ├─ 00-core.md               # 全局红线（常驻）
+│   ├─ 01-project.md            # 项目事实卡（常驻，需你填写）
+│   ├─ 02-glossary.md           # 术语表（唯一命名词表，需你填写）
+│   ├─ 10-architecture.md       # 目录与依赖方向
+│   ├─ 11-separation.md         # 前后端分离
+│   ├─ 12-cross-platform.md     # 跨平台/跨设备
+│   ├─ 13-paths-files.md        # 路径与可复现
+│   ├─ 14-environments.md       # dev/test/prod
+│   ├─ 15-config-flags.md       # 配置与特性开关
+│   ├─ 16-accessibility.md      # 无障碍与可用性
+│   ├─ 20-api-contract.md       # 接口契约
+│   ├─ 21-frontend.md
+│   ├─ 22-backend.md
+│   ├─ 23-database.md
+│   ├─ 24-performance.md        # 性能预算
+│   ├─ 25-caching.md            # 缓存
+│   ├─ 26-async-jobs.md         # 异步任务/事件/定时
+│   ├─ 27-files-storage.md      # 文件与存储
+│   ├─ 28-integrations.md       # 第三方集成与韧性
+│   ├─ 29-ux-states.md          # 交互状态与弱网韧性
+│   ├─ 30-code-style.md         # 代码规范总纲
+│   ├─ 31-security.md
+│   ├─ 32-testing.md
+│   ├─ 33-logging.md
+│   ├─ 34-i18n-time.md
+│   ├─ 35-naming.md             # 命名
+│   ├─ 36-comments.md           # 注释与文档字符串
+│   ├─ 37-error-handling.md     # 错误处理
+│   ├─ 38-structure.md          # 结构与复杂度
+│   ├─ 39-types-data.md         # 类型与数据建模
+│   ├─ 40-git-workflow.md
+│   ├─ 41-dependencies.md
+│   ├─ 42-ci-release.md
+│   ├─ 43-docs.md
+│   ├─ 44-ops-recovery.md       # 运维/备份/事故
+│   ├─ 45-review-checklist.md   # 评审清单（交付前必读）
+│   ├─ 46-tech-debt.md          # 技术债与重构
+│   ├─ 47-data-governance.md    # 数据治理与隐私合规
+│   ├─ 50-typescript.md         # TypeScript/JavaScript 专项
+│   ├─ 51-python.md             # Python 专项
+│   ├─ 52-lang-template.md      # 其他语言规则模板
+│   ├─ 90-ai-workflow.md        # AI 协作方式（常驻）
+│   ├─ 91-ai-context.md         # 上下文与长任务管理
+│   └─ 92-rules-maintenance.md  # 规则自身的维护
+└─ .env.example
+
+命名规范： NN-主题-kebab-case.md。编号段位含义：0x 核心 / 1x 架构与运行 / 2x 分层实现 / 3x 质量横切 / 4x 流程交付 / 5x 语言专项 / 9x AI 协作。

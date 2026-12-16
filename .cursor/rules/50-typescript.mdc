@@ -1,0 +1,6 @@
+---
+description: TypeScript/JavaScript 规则
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: false
+---
+读取 `.ai/rules/50-typescript.md` 并遵守。

@@ -1,0 +1,6 @@
+---
+description: 文件与存储规则
+globs: ["**/upload*", "**/storage/**"]
+alwaysApply: false
+---
+读取 `.ai/rules/27-files-storage.md` 并遵守。

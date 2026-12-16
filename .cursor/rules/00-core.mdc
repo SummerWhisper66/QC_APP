@@ -1,0 +1,6 @@
+---
+description: 核心红线与规则索引
+alwaysApply: true
+---
+必读并遵守 `.ai/rules/00-core.md`、`01-project.md`、`90-ai-workflow.md`。
+其余规则按需读取 `.ai/rules/` 下对应文件，索引见根目录 `CLAUDE.md`。不要一次性读全部规则。

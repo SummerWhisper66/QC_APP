@@ -1,0 +1,6 @@
+---
+description: Python 规则
+globs: ["**/*.py"]
+alwaysApply: false
+---
+读取 `.ai/rules/51-python.md` 并遵守。

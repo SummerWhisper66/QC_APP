@@ -1,0 +1,6 @@
+---
+description: 后端开发规则
+globs: ["apps/api/**"]
+alwaysApply: false
+---
+读取 `.ai/rules/22-backend.md` 并遵守。

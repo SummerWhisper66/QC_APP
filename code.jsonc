@@ -1,0 +1,11 @@
+// package.json 片段：跨平台脚本，禁止 shell 专属语法
+{
+  "scripts": {
+    "clean": "rimraf dist",
+    "dev": "node scripts/dev.mjs",
+    "env:check": "node scripts/check-env.mjs",
+    "lint": "eslint .", "typecheck": "tsc -b --noEmit", "test": "vitest run"
+  },
+  "engines": { "node": ">=22" },
+  "packageManager": "pnpm@9.12.0"
+}

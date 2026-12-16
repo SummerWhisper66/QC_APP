@@ -1,0 +1,6 @@
+---
+description: 接口契约规则
+globs: ["docs/api/**", "**/openapi.*", "**/api/**"]
+alwaysApply: false
+---
+读取 `.ai/rules/20-api-contract.md` 并遵守。

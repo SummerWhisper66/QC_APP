@@ -1,0 +1,6 @@
+---
+description: 前端开发规则
+globs: ["apps/web/**", "apps/mobile/**", "**/*.tsx", "**/*.vue", "**/*.css"]
+alwaysApply: false
+---
+读取 `.ai/rules/21-frontend.md`、`11-separation.md`、`12-cross-platform.md` 并遵守。
