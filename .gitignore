@@ -1,2 +1,34 @@
+# ========== Python ==========
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# 仓库内嵌的 conda 环境（.conda 内部自带 .gitignore，这里兜底）
+.conda/
+
+# ========== PyInstaller 打包产物（build_exe.spec 是源码，不要忽略） ==========
+build/
+dist/
+
+# ========== 日志 ==========
 *.log
-*.pyc
+
+# ========== IDE / 编辑器 ==========
+.vs/
+.vscode/
+.idea/
+
+# ========== 操作系统 ==========
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ========== Office 临时锁文件（Word/Excel 打开文档时生成） ==========
+~$*
+
+# ========== 临时文件 ==========
+*.tmp
+*.bak
