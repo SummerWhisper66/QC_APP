@@ -21,10 +21,10 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QPixmap, QPainter, QIcon, QFont
 
-from utils.logger import LoggerMixin
-from utils.helpers import calculate_aspect_ratio, get_image_files
-from core.image_processor import ImageProcessorThread
-from core.crop_shapes import CropRegion
+from ..utils.logger import LoggerMixin
+from ..utils.helpers import calculate_aspect_ratio, get_image_files
+from ..core.image_processor import ImageProcessorThread
+from ..core.crop_shapes import CropRegion
 from .canvas_dialog import CanvasDialog
 from .message_boxes import show_info, show_warning, show_error, show_confirm
 from .styles import (
@@ -937,14 +937,7 @@ class MainWindow(QMainWindow, LoggerMixin):
             return False
         
         # 导入CropShapeType以检查形状类型
-        try:
-            from ..core.crop_shapes import CropShapeType
-        except ImportError:
-            # 如果相对导入失败，尝试绝对导入
-            try:
-                from core.crop_shapes import CropShapeType
-            except ImportError:
-                from ImageCroppingApplication.core.crop_shapes import CropShapeType
+        from ..core.crop_shapes import CropShapeType
         
         # 检查是否是会产生透明背景的形状类型
         transparent_shapes = [
@@ -959,14 +952,7 @@ class MainWindow(QMainWindow, LoggerMixin):
         
         # 获取输入文件夹中的JPEG文件数量
         input_folder = self.input_folder_edit.text()
-        try:
-            from ..utils.helpers import get_image_files
-        except ImportError:
-            # 如果相对导入失败，尝试绝对导入
-            try:
-                from utils.helpers import get_image_files
-            except ImportError:
-                from ImageCroppingApplication.utils.helpers import get_image_files
+        from ..utils.helpers import get_image_files
         
         image_files = get_image_files(input_folder)
         
@@ -1007,14 +993,7 @@ class MainWindow(QMainWindow, LoggerMixin):
             f"是否继续处理？"
         )
         
-        try:
-            from .message_boxes import show_confirm
-        except ImportError:
-            # 如果相对导入失败，尝试绝对导入
-            try:
-                from ui.message_boxes import show_confirm
-            except ImportError:
-                from ImageCroppingApplication.ui.message_boxes import show_confirm
+        from .message_boxes import show_confirm
         
         if not show_confirm("格式转换提醒", warning_message, self):
             self.log_info(f"用户在格式转换提醒中选择取消，当前选择: {current_shape_name}裁剪，涉及{jpeg_count}个JPEG文件")

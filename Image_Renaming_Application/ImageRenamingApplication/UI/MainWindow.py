@@ -15,18 +15,17 @@ from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
 from PyQt5.QtCore import Qt, QThread, pyqtSignal, QTimer
 from PyQt5.QtGui import QPixmap, QPalette, QBrush, QFont, QIcon
 
-# 导入核心模块
-sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
-from Core.FileProcessor import FileProcessor
-from Core.SortingAlgorithms import SortingAlgorithms, SortType
-from Core.Config import Config
-from Core.Logger import Logger
-from Core.Language import LanguageManager
-from UI.MessageBox import MessageBox
-from UI.ProgressDialog import ProgressDialog
-from UI.PreviewDialog import PreviewDialog
-from UI.HelpDialog import HelpDialog
-from UI.Styles import AppStyles
+# 导入核心模块（相对导入，避免顶层模块名冲突）
+from ..Core.FileProcessor import FileProcessor
+from ..Core.SortingAlgorithms import SortingAlgorithms, SortType
+from ..Core.Config import Config
+from ..Core.Logger import Logger
+from ..Core.Language import LanguageManager
+from .MessageBox import MessageBox
+from .ProgressDialog import ProgressDialog
+from .PreviewDialog import PreviewDialog
+from .HelpDialog import HelpDialog
+from .Styles import AppStyles
 
 class ProcessingThread(QThread):
     """文件处理线程"""

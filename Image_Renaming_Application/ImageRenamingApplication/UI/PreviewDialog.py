@@ -11,7 +11,7 @@ from PyQt5.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                             QScrollArea, QSizePolicy)
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont, QIcon
-from UI.Styles import AppStyles
+from .Styles import AppStyles
 
 class PreviewDialog(QDialog):
     """预览对话框类"""

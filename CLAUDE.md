@@ -36,7 +36,16 @@ Git 40 ｜ 依赖 41 ｜ CI发布 42 ｜ 文档 43 ｜ 运维恢复 44 ｜ 评�
 
 ## 常用命令
 
-环境是仓库内自带的 conda 目录 `.conda/`（Python 3.11.14），**不要**用系统 Python，也无需 `conda activate`：
+维护者本机环境是仓库根目录下的虚拟环境 `.conda/`（Python 3.11.14，已被 `.gitignore` 忽略、**不入库**）；统一用其中的 Python，不要混用其它环境。新克隆仓库需先自建同名环境（`.conda/`）后才能直接使用下方命令：
+
+```bash
+# 新 clone 首次使用（目录名用 .conda，以匹配启动/打包脚本的查找路径）
+python -m venv .conda
+.conda/Scripts/python.exe -m pip install -r requirements.txt
+# 或：conda create -p .conda python=3.11 -y
+```
+
+日常命令（本机已有 `.conda/` 时）：
 
 ```bash
 # 启动启动器（等价于双击 启动应用程序.bat）
@@ -57,11 +66,11 @@ Git 40 ｜ 依赖 41 ｜ CI发布 42 ｜ 文档 43 ｜ 运维恢复 44 ｜ 评�
 
 ## 架构要点
 
-- **同进程加载，不是多进程**：[应用程序入口.py](应用程序入口.py) 的 `ApplicationLauncher` 只有一个 QApplication。每个按钮的 `launch_*()` 方法把子应用目录 `sys.path.insert(0, ...)`，再动态 import 其主窗口类，实例存入 `self.app_windows` dict（已打开则 raise 而非重建）。7 个 `launch_*` 是高度重复的样板代码。
-- **新增子应用要同步改三处**：① 启动器加按钮 + `launch_*` 方法；② [build_exe.spec](build_exe.spec) 的 `pathex_list`、`hiddenimports`、`datas`；③ 打包说明。spec 里子应用源码目录**同时**作为 hiddenimports 和 datas 被打进 exe（datas 那份是给 `_MEIPASS` 下运行时找文件用的），改包名/目录名会导致打包后运行时静默找不到模块。
+- **同进程加载，不是多进程**：[应用程序入口.py](应用程序入口.py) 的 `ApplicationLauncher` 只有一个 QApplication。子应用由 `APP_SPECS` 注册表声明（标题/目录/模块/窗口类），统一走 `launch_app(name)`：将子应用目录 `sys.path.insert(0, ...)` 后 `importlib` 动态导入主窗口类，实例存入 `self.app_windows` dict（已打开则激活置前而非重建）。
+- **新增子应用要同步改四处**：① 启动器加按钮并在 `APP_SPECS` 登记；② [build_exe.spec](build_exe.spec) 的 `pathex_list`、`hiddenimports`、`datas`；③ 打包说明；④ README 子应用清单。spec 里子应用源码目录**同时**作为 hiddenimports 和 datas 被打进 exe（datas 那份是给 `_MEIPASS` 下运行时找文件用的），改包名/目录名会导致打包后运行时静默找不到模块。
 - **frozen 双模式路径**：入口文件顶部必须在 import PyQt5 之前根据 `sys.frozen` 设置 `QT_PLUGIN_PATH`（打包态指向 `sys._MEIPASS`）；所有资源（config.json、样式、图标）定位同样分「开发态 `__file__` / 打包态 `sys._MEIPASS`」两条路。写新代码沿用这个分支模式。
-- **顶层模块名冲突是真实的坑**：裁剪应用把自己的包目录加入 path 后以顶层名 `ui`/`core`/`utils` 导入（入口是 `from ui.main_window import MainWindow`），重命名应用用大写 `UI`/`Core`。新子应用若也用裸顶层名，会和已加载进 `sys.modules` 的旧模块串包。
-- **重复代码**：`Image_Compress_Application/CompressPictures/` 在 `Importing_Pictures_Into_Word/ImageConversionTools/CompressPictures/` 有一份**已分叉**的副本（style_manager.py 内容不同，icon 只存在于前者）。改压缩核心逻辑时先确认要改哪一份、是否两份都要改。
+- **子应用必须包限定/相对导入**：压缩 `CompressPictures.*`、裁剪 `ImageCroppingApplication.*`、重命名 `ImageRenamingApplication.*` 已统一为包内相对导入，`sys.modules` 不再残留裸顶层模块名（`ui`/`core`/`utils`/`config_manager` 等）；禁止新增裸顶层同名包，否则会与已加载模块串包。
+- **压缩源码单一来源**：`Image_Compress_Application/CompressPictures/` 是压缩逻辑唯一源码；旧的重复副本 `Importing_Pictures_Into_Word/ImageConversionTools/` 已删除，改压缩逻辑只改这一处。
 - **子应用内部约定**：包内 `core/`（业务逻辑）、`ui/`（窗口/对话框，弹框单独成文件）、`utils/`（logger 等），持久化配置放包内 `config.json`，样式用 .qss/.css 或 Python 内嵌样式串。目录大小写不统一（`ui` vs `UI`、`main_window.py` vs `MainWindow.py`），改动时随应用就地保持一致，别顺手改名。
 - **Word 合并应用**（Word_To_Word_Application）有额外的场景规则文档 [.augment/rules/](Word_To_Word_Application/.augment/rules/)（场景一~八的匹配/插入策略）和其项目级约定：改完文件要更新其 README.md 的项目结构；不许动既有测试文档和核心配置。
 
@@ -69,4 +78,4 @@ Git 40 ｜ 依赖 41 ｜ CI发布 42 ｜ 文档 43 ｜ 运维恢复 44 ｜ 评�
 
 - 交流用中文；仓库 git 提交历史实际为「中文 + YYMMDD 日期前缀」（如 `260105修复了...`），与模板规则"提交信息用英文"不符——沿用仓库现状或与用户确认。
 - 项目曾位于中文路径导致 PyInstaller Qt 插件损坏报错，现路径为英文。若在别的机器上中文路径下打包复发此问题，看 [打包说明_中文路径问题.md](打包说明_中文路径问题.md)。
-- `.conda/`、`build/`、`dist/` 是环境/构建产物目录，不要检索、修改或提交其中的文件。
+- `.conda/`（本机虚拟环境，已忽略不入库）、`build/`、`dist/` 是环境/构建产物目录，不要检索、修改或提交其中的文件。

@@ -11,30 +11,15 @@ from pathlib import Path
 from PyQt5.QtWidgets import QWidget, QMessageBox, QApplication
 from PyQt5.QtCore import Qt, QTimer
 
-try:
-    from config_manager import ConfigManager
-    from style_manager import StyleManager
-    from ui_components import UIComponentManager
-    from file_manager import FileManager
-    from dialog_manager import DialogManager
-    from processing_manager import ProcessingManager
-    from CompressImagesCore import ImageProcessor, ProcessingConfig, UserFriendlyErrorHandler
-    from UnifiedWorker import UnifiedProcessingWorker, TaskType, TaskConfig, AdvancedProgressManager
-    from logger_config import get_logger
-except ImportError:
-    # 如果绝对导入也失败，尝试从当前目录导入
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    if current_dir not in sys.path:
-        sys.path.insert(0, current_dir)
-    from config_manager import ConfigManager
-    from style_manager import StyleManager
-    from ui_components import UIComponentManager
-    from file_manager import FileManager
-    from dialog_manager import DialogManager
-    from processing_manager import ProcessingManager
-    from CompressImagesCore import ImageProcessor, ProcessingConfig, UserFriendlyErrorHandler
-    from UnifiedWorker import UnifiedProcessingWorker, TaskType, TaskConfig, AdvancedProgressManager
-    from logger_config import get_logger
+from .config_manager import ConfigManager
+from .style_manager import StyleManager
+from .ui_components import UIComponentManager
+from .file_manager import FileManager
+from .dialog_manager import DialogManager
+from .processing_manager import ProcessingManager
+from .CompressImagesCore import ImageProcessor, ProcessingConfig, UserFriendlyErrorHandler
+from .UnifiedWorker import UnifiedProcessingWorker, TaskType, TaskConfig, AdvancedProgressManager
+from .logger_config import get_logger
 
 logger = get_logger()
 

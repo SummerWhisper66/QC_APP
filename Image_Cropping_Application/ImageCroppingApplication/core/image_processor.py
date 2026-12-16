@@ -17,9 +17,9 @@ from PyQt5.QtCore import QThread, pyqtSignal, QObject
 from PIL import Image, ImageDraw
 import numpy as np
 
-from utils.logger import LoggerMixin
-from utils.helpers import (
-    get_image_files, ensure_directory_exists, 
+from ..utils.logger import LoggerMixin
+from ..utils.helpers import (
+    get_image_files, ensure_directory_exists,
     generate_unique_filename, sanitize_filename
 )
 from .crop_shapes import CropRegion, CropShapeType

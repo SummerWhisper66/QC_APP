@@ -9,14 +9,10 @@ import sys
 import os
 from PyQt5.QtWidgets import QApplication
 
-# 添加路径到Python路径，确保可以找到模块
+# 添加应用根目录到Python路径，以 CompressPictures 包形式导入（包内使用相对导入）
 current_dir = os.path.dirname(os.path.abspath(__file__))
-compress_pictures_dir = os.path.join(current_dir, 'CompressPictures')
-
-# 确保主目录和CompressPictures目录都在Python路径中
-for path in [current_dir, compress_pictures_dir]:
-    if path not in sys.path:
-        sys.path.insert(0, path)
+if current_dir not in sys.path:
+    sys.path.insert(0, current_dir)
 
 try:
     # 使用重构版UI

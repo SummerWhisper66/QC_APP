@@ -1,0 +1,1 @@
+"""图片重命名应用程序包（以 ImageRenamingApplication.* 限定导入，避免顶层模块名冲突）"""

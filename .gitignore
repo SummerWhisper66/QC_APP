@@ -1,10 +1,31 @@
 # ========== Python ==========
+# （原各子应用目录内散落的 .gitignore 模板已整合至此；
+#   其中 *.spec、lib/ 等条目会误伤 build_exe.spec 与源码目录，刻意未并入）
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
 *.egg-info/
+*.egg
+.eggs/
+.installed.cfg
+sdist/
+wheels/
 .pytest_cache/
+.hypothesis/
 .venv/
 venv/
+env/
+
+# ========== 环境与密钥（禁止提交真实配置） ==========
+.env
+
+# ========== 测试与覆盖率报告 ==========
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+coverage.xml
 
 # 仓库内嵌的 conda 环境（.conda 内部自带 .gitignore，这里兜底）
 .conda/
@@ -16,10 +37,15 @@ dist/
 # ========== 日志 ==========
 *.log
 
-# ========== IDE / 编辑器 ==========
+# ========== IDE / 编辑器 / 工具缓存 ==========
 .vs/
 .vscode/
 .idea/
+.mypy_cache/
+.ropeproject
+.spyderproject
+.spyproject
+.ipynb_checkpoints/
 
 # ========== 操作系统 ==========
 Thumbs.db

@@ -26,15 +26,16 @@ Features:
 import sys
 import os
 
-# 添加项目目录到Python路径
+# 添加项目根目录到Python路径，以 ImageCroppingApplication 包形式导入，避免顶层模块名冲突
 current_dir = os.path.dirname(os.path.abspath(__file__))
 project_dir = os.path.join(current_dir, 'ImageCroppingApplication')
-sys.path.insert(0, project_dir)
+if current_dir not in sys.path:
+    sys.path.insert(0, current_dir)
 
 try:
     # 动态导入：路径已通过sys.path.insert添加，类型检查器无法静态解析
-    from ui.main_window import MainWindow  # type: ignore
-    from utils.logger import setup_logger  # type: ignore
+    from ImageCroppingApplication.ui.main_window import MainWindow  # type: ignore
+    from ImageCroppingApplication.utils.logger import setup_logger  # type: ignore
     from PyQt5.QtWidgets import QApplication
     from PyQt5.QtCore import Qt
     from PyQt5.QtGui import QIcon

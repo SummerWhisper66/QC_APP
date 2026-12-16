@@ -11,11 +11,13 @@ from PyQt5.QtWidgets import QApplication
 from PyQt5.QtCore import QDir
 from PyQt5.QtGui import QIcon
 
-# 添加项目路径到系统路径
-sys.path.append(os.path.join(os.path.dirname(__file__), 'ImageRenamingApplication'))
+# 添加项目根目录到系统路径，以 ImageRenamingApplication 包形式导入，避免顶层模块名冲突
+_root_dir = os.path.dirname(os.path.abspath(__file__))
+if _root_dir not in sys.path:
+    sys.path.insert(0, _root_dir)
 
-from UI.MainWindow import MainWindow
-from Core.Logger import Logger
+from ImageRenamingApplication.UI.MainWindow import MainWindow
+from ImageRenamingApplication.Core.Logger import Logger
 
 def main():
     """主函数"""

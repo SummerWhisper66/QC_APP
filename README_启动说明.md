@@ -10,9 +10,24 @@
 - 在代码开头自动检测并设置Qt插件路径
 - 确保PyQt5模块可以正确导入
 
+## 首次使用（新克隆仓库）
+
+`.conda/` 是维护者本机的 Python 环境，已在 `.gitignore` 中忽略，不会随仓库同步到远程仓库。新克隆仓库后需先在项目根目录自建环境（本机需已安装 Python 3.11 或 Miniconda）：
+
+```bash
+# 虚拟环境目录名用 .conda，可匹配下方启动/打包脚本的查找路径（该目录已被 .gitignore 忽略）
+python -m venv .conda
+# 或使用 conda：conda create -p .conda python=3.11 -y
+
+# 安装统一依赖
+.conda\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+若使用其它目录名的虚拟环境（如 `.venv`），脚本不会自动识别，请直接运行 `.venv\Scripts\python.exe 应用程序入口.py`。
+
 ## 启动方式
 
-### 方式一：使用启动脚本（推荐）
+### 方式一：使用启动脚本（推荐，需已有 .conda 环境）
 
 **Windows批处理文件：**
 ```bash
@@ -49,8 +64,8 @@ python 应用程序入口.py
 
 ## 环境要求
 
-- Python 3.7+（当前环境：Python 3.11.14）
-- 所有依赖包已安装在`.conda`环境中
+- Python 3.7+（推荐 3.11，维护者环境为 3.11.14）
+- 依赖见根目录 `requirements.txt`；维护者本机 `.conda` 环境已安装，新环境需执行 `.conda\Scripts\python.exe -m pip install -r requirements.txt`
 
 ## 已安装的依赖包
 
@@ -67,9 +82,9 @@ python 应用程序入口.py
 ### Q1: 提示找不到Python解释器
 
 **解决方案：**
-- 确保`.conda\python.exe`文件存在
+- 新克隆的仓库默认没有 `.conda/`（它在 `.gitignore` 中被忽略，不入库），请按上方「首次使用」创建环境
+- 确保`.conda\python.exe`或`.conda\Scripts\python.exe`文件存在
 - 检查路径是否正确
-- 如果不存在，需要重新创建conda环境
 
 ### Q2: 提示找不到PyQt5模块
 

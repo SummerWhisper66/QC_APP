@@ -1,0 +1,1 @@
+"""图片批量裁剪应用程序包（以 ImageCroppingApplication.* 限定导入，避免顶层模块名冲突）"""

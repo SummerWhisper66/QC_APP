@@ -24,9 +24,9 @@ from PyQt5.QtGui import (
     QPolygonF, QIcon, QCursor
 )
 
-from utils.logger import LoggerMixin
-from utils.helpers import validate_image_path
-from core.crop_shapes import CropRegion, CropShapeType
+from ..utils.logger import LoggerMixin
+from ..utils.helpers import validate_image_path
+from ..core.crop_shapes import CropRegion, CropShapeType
 from .styles import (
     DIALOG_STYLE, GRAPHICS_VIEW_STYLE, 
     apply_button_style, get_complete_stylesheet

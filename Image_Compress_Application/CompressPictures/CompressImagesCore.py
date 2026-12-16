@@ -20,16 +20,7 @@ from functools import lru_cache
 import psutil
 
 # 导入日志模块
-try:
-    from logger_config import get_logger
-except ImportError:
-    # 如果直接导入失败，尝试从当前目录导入
-    import sys
-    import os
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    if current_dir not in sys.path:
-        sys.path.insert(0, current_dir)
-    from logger_config import get_logger
+from .logger_config import get_logger
 
 # 获取日志记录器
 logger = get_logger()
