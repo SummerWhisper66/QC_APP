@@ -32,3 +32,21 @@ Desktop.ini
 # ========== 临时文件 ==========
 *.tmp
 *.bak
+
+# ========== 测试图片素材 ==========
+# Test/ 目录内的图片文件不同步到远程仓库（目录中的 .keep 占位文件仍同步）
+Test/**/*.jpg
+Test/**/*.jpeg
+Test/**/*.png
+Test/**/*.bmp
+Test/**/*.gif
+Test/**/*.webp
+Test/**/*.tif
+Test/**/*.tiff
+Test/**/*.ico
+Test/**/*.svg
+Test/**/*.heic
+
+# 测试用图片原图/ 内的图片显式保留，必须同步到远程仓库
+!测试用图片原图/
+!测试用图片原图/**
