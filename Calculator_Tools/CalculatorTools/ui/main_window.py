@@ -166,6 +166,10 @@ class MainWindow(QMainWindow):
             self.result_shown = False
         if not self.expression:
             self.expression = '0'
+        # 先补全此前未闭合的 sqrt( 括号，否则后续运算符会拼出非法表达式
+        unclosed = self.expression.count('(') - self.expression.count(')')
+        if unclosed > 0:
+            self.expression += ')' * unclosed
         # 检查最后一个字符是否为运算符，若是则替换（不调用set_operation）
         if self.expression[-1:] in '+-×÷':
             self.expression = self.expression[:-1] + operation
@@ -230,9 +234,11 @@ class MainWindow(QMainWindow):
             self.calculate()
         # 退格删除最后一位
         elif key == Qt.Key_Backspace:
+            if self.expression:
+                self.expression = self.expression[:-1]
+                self.display.setText(self.expression or '0')
             if self.calculator.current_number:
                 self.calculator.current_number = self.calculator.current_number[:-1]
-                self.display.setText(self.calculator.current_number or '0')
         else:
             super().keyPressEvent(event)
 

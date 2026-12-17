@@ -333,6 +333,8 @@ class ImageProcessor:
                 # 处理完成的任务
                 for future in as_completed(future_to_task):
                     if self._stop_processing:
+                        for pending_future in future_to_task:
+                            pending_future.cancel()
                         break
                         
                     task = future_to_task[future]
@@ -359,9 +361,11 @@ class ImageProcessor:
             self.logger.exception(f"批量处理图片时发生错误: {str(e)}")
             raise
     
-    def _process_single_image(self, input_path, output_path, output_dir, 
+    def _process_single_image(self, input_path, output_path, output_dir,
                              target_width, target_height, quality, force_resize):
         """处理单张图片"""
+        if self._stop_processing:
+            return False
         try:
             # 确保输出目录存在
             os.makedirs(output_dir, exist_ok=True)
@@ -383,7 +387,10 @@ class ImageProcessor:
                 # 如果需要调整尺寸
                 if new_size != img.size:
                     img = img.resize(new_size, Image.LANCZOS)
-                
+
+                if self._stop_processing:
+                    return False
+
                 # 保存图片
                 save_kwargs = {}
                 if output_path.lower().endswith(('.jpg', '.jpeg')):

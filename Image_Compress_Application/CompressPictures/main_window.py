@@ -546,6 +546,7 @@ class ImageResizerApp(QWidget):
             self.current_worker.file_signal.connect(self._update_current_file)
             self.current_worker.finished_signal.connect(self.on_processing_finished)
             self.current_worker.error_signal.connect(self.on_processing_error)
+            self.current_worker.finished.connect(self._on_worker_thread_finished)
 
     def _cancel_processing(self):
         """取消处理"""
@@ -557,10 +558,27 @@ class ImageResizerApp(QWidget):
             
             if reply == QMessageBox.Yes:
                 self.current_worker.cancel()
-                self.current_worker.wait(3000)  # 等待最多3秒
-                self._reset_ui_state()
-                self.current_file_label.setText(self.config_manager.get_text("progress_section.cancelled"))
-                logger.info("用户取消了处理")
+                self.cancel_button.setEnabled(False)
+                self.current_file_label.setText("正在取消，请稍候...")
+                logger.info("用户请求取消处理")
+
+    def _on_worker_thread_finished(self):
+        """工作线程真正结束后：若为取消则重置 UI，避免与下一次任务并发"""
+        worker = self.sender()
+        if worker is not None and getattr(worker, 'is_cancelled', False):
+            self._reset_ui_state()
+            self.current_file_label.setText(self.config_manager.get_text("progress_section.cancelled"))
+            logger.info("用户取消了处理")
+
+    def closeEvent(self, event):
+        """关闭窗口前等待后台线程安全结束，避免销毁运行中的 QThread"""
+        if self.current_worker and self.current_worker.isRunning():
+            self.current_worker.cancel()
+            if not self.current_worker.wait(3000):
+                self.dialog_manager.show_warning_message("正在取消", "后台任务正在停止，请稍候再关闭窗口。")
+                event.ignore()
+                return
+        event.accept()
 
     def _reset_ui_state(self):
         """重置UI状态"""

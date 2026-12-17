@@ -28,17 +28,17 @@ from ImportingPicturesIntoExcel.utils.logger import get_logger
 def main():
     """主函数 - 应用程序入口点"""
     try:
+        # 启用高DPI支持（必须在创建 QApplication 之前设置，否则 Qt 会忽略）
+        QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+        QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+
         # 创建QApplication实例
         app = QApplication(sys.argv)
-        
+
         # 设置应用程序属性
         app.setApplicationName("图片导入Excel应用程序")
         app.setApplicationVersion("1.2.6")
         app.setOrganizationName("MiemieY")
-        
-        # 启用高DPI支持
-        app.setAttribute(Qt.AA_EnableHighDpiScaling, True)
-        app.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
         
         # 获取日志记录器
         logger = get_logger()

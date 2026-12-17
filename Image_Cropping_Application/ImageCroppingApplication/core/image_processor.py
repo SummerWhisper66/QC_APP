@@ -414,6 +414,7 @@ class ImageProcessorThread(QThread, LoggerMixin):
     progress_updated = pyqtSignal(int)              # 进度更新信号 (百分比)
     file_processed = pyqtSignal(str, bool)          # 文件处理完成信号 (文件路径, 是否成功)
     processing_completed = pyqtSignal(int, int)     # 处理完成信号 (总数, 成功数)
+    processing_stopped = pyqtSignal()               # 用户停止处理信号
     error_occurred = pyqtSignal(str)                # 错误信号
     status_updated = pyqtSignal(str)                # 状态更新信号
     
@@ -481,6 +482,12 @@ class ImageProcessorThread(QThread, LoggerMixin):
                 # 单线程处理
                 successful_count = self._process_sequentially(image_files)
             
+            # 用户停止后不发“处理完成”信号，改发停止信号
+            if not self._is_running:
+                self.processing_stopped.emit()
+                self.log_info("批量处理已停止")
+                return
+
             # 发送完成信号
             self.processing_completed.emit(total_files, successful_count)
             self.log_info(f"批量处理完成: {successful_count}/{total_files}")
@@ -512,6 +519,8 @@ class ImageProcessorThread(QThread, LoggerMixin):
             completed = 0
             for future in as_completed(future_to_file):
                 if not self._is_running:
+                    for pending_future in future_to_file:
+                        pending_future.cancel()
                     break
                 
                 file_path = future_to_file[future]
@@ -557,6 +566,8 @@ class ImageProcessorThread(QThread, LoggerMixin):
     
     def _process_single_image(self, image_path: str) -> bool:
         """处理单个图片文件"""
+        if not self._is_running:
+            return False
         try:
             # 生成输出文件路径
             file_name = os.path.basename(image_path)

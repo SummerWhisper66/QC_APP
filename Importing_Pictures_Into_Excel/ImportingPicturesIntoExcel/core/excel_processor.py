@@ -27,7 +27,7 @@ class ExcelProcessor:
                                 horizontal_spacing_cm=DEFAULT_IMAGE_SPACING_HORIZONTAL,
                                 vertical_spacing_cm=DEFAULT_IMAGE_SPACING_VERTICAL,
                                 excel_name=None, column_width_coefficient=8.5,
-                                progress_callback=None):
+                                progress_callback=None, stop_check=None):
         """
         创建包含图片的Excel文档
         
@@ -51,7 +51,7 @@ class ExcelProcessor:
             
             # 处理Excel文件名称
             if excel_name is None or excel_name.strip() == "":
-                from .constants import DEFAULT_EXCEL_NAME
+                from ..config.constants import DEFAULT_EXCEL_NAME
                 excel_name = DEFAULT_EXCEL_NAME
             excel_filename = f"{excel_name.strip()}.xlsx"
             self.logger.info(f"Excel文件名称: {excel_filename}")
@@ -73,6 +73,9 @@ class ExcelProcessor:
             # ---
             
             for folder_name, folder_path in image_folders.items():
+                if stop_check and stop_check():
+                    self.logger.info("用户取消处理，中止Excel创建")
+                    return None
                 self.logger.info(f"处理文件夹: {folder_name}")
                 
                 # 创建工作表
@@ -95,16 +98,22 @@ class ExcelProcessor:
                                                  cell_width_cm, cell_height_cm,
                                                  horizontal_spacing_cm, vertical_spacing_cm,
                                                  column_width_coefficient,
-                                                 _image_insert_callback) # 传递内部回调
+                                                 _image_insert_callback,
+                                                 stop_check=stop_check) # 传递内部回调
                     else:
                         self._insert_images_by_column(ws, image_files, images_per_column,
                                                     cell_width_cm, cell_height_cm,
                                                     horizontal_spacing_cm, vertical_spacing_cm,
                                                     column_width_coefficient,
-                                                    _image_insert_callback) # 传递内部回调
-                
+                                                    _image_insert_callback,
+                                                    stop_check=stop_check) # 传递内部回调
+
                 self.logger.log_progress(processed_images_count, total_images_to_insert, "工作表创建")
-            
+
+            if stop_check and stop_check():
+                self.logger.info("用户取消处理，未保存Excel文件")
+                return None
+
             # 保存Excel文件
             excel_output_path = os.path.join(output_path, excel_filename)
             wb.save(excel_output_path)
@@ -170,7 +179,8 @@ class ExcelProcessor:
                              cell_width_cm, cell_height_cm,
                              horizontal_spacing_cm, vertical_spacing_cm,
                              column_width_coefficient=8.5,
-                             image_insert_callback=None):
+                             image_insert_callback=None,
+                             stop_check=None):
         """按行插入图片 - 精确像素定位版本，确保间距可见"""
         try:
             self.logger.info(f"开始按行插入 {len(image_files)} 张图片，每行 {images_per_row} 张")
@@ -227,6 +237,9 @@ class ExcelProcessor:
             image_count = 0
             
             for image_path in image_files:
+                if stop_check and stop_check():
+                    self.logger.info("用户取消处理，中止图片插入")
+                    return
                 try:
                     # 创建图片对象
                     xl_img = XLImage(image_path)
@@ -278,7 +291,8 @@ class ExcelProcessor:
                                 cell_width_cm, cell_height_cm,
                                 horizontal_spacing_cm, vertical_spacing_cm,
                                 column_width_coefficient=8.5,
-                                image_insert_callback=None):
+                                image_insert_callback=None,
+                                stop_check=None):
         """按列插入图片 - 精确像素定位版本，确保间距可见"""
         try:
             self.logger.info(f"开始按列插入 {len(image_files)} 张图片，每列 {images_per_column} 张")
@@ -335,6 +349,9 @@ class ExcelProcessor:
             image_count = 0
             
             for image_path in image_files:
+                if stop_check and stop_check():
+                    self.logger.info("用户取消处理，中止图片插入")
+                    return
                 try:
                     # 创建图片对象
                     xl_img = XLImage(image_path)

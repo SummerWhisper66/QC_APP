@@ -708,7 +708,7 @@ class MainWindow(QMainWindow, LoggerMixin):
         except Exception as e:
             self.log_error(f"打开画布对话框失败: {e}")
             from .message_boxes import show_error
-            show_error("画布错误", f"无法打开画布对话框:\n{e}", self)
+            show_error("画布错误", f"无法打开画布对话框:\n{e}", parent=self)
     
     def on_crop_region_selected(self, crop_region: CropRegion):
         """裁剪区域选择处理"""
@@ -1047,6 +1047,7 @@ class MainWindow(QMainWindow, LoggerMixin):
         self.processing_thread.progress_updated.connect(self.on_progress_updated)
         self.processing_thread.file_processed.connect(self.on_file_processed)
         self.processing_thread.processing_completed.connect(self.on_processing_completed)
+        self.processing_thread.processing_stopped.connect(self.on_processing_stopped)
         self.processing_thread.error_occurred.connect(self.on_error_occurred)
         self.processing_thread.status_updated.connect(self.on_status_updated)
         
@@ -1063,19 +1064,23 @@ class MainWindow(QMainWindow, LoggerMixin):
         self.log_info("开始批量处理")
     
     def stop_processing(self):
-        """停止处理"""
+        """停止处理（请求后台线程协作式停止，不阻塞界面）"""
         if self.processing_thread and self.processing_thread.is_running():
             if show_confirm("停止处理", "确定要停止当前的处理吗？", self):
                 self.processing_thread.stop()
-                self.processing_thread.wait()  # 等待线程结束
-                
-                # 更新UI状态
-                self.start_button.setEnabled(True)
                 self.stop_button.setEnabled(False)
-                self.status_label.setText("处理已停止")
-                self.status_label.setStyleSheet("QLabel { color: #E74C3C; font-weight: bold; }")
-                
-                self.log_info("用户停止处理")
+                self.status_label.setText("正在停止...")
+                self.status_label.setStyleSheet("QLabel { color: #F39C12; font-weight: bold; }")
+                self.log_info("用户请求停止处理")
+
+    def on_processing_stopped(self):
+        """后台线程确认停止后的界面更新"""
+        self.start_button.setEnabled(True)
+        self.stop_button.setEnabled(False)
+        self.status_label.setText("处理已停止")
+        self.status_label.setStyleSheet("QLabel { color: #E74C3C; font-weight: bold; }")
+        self.status_bar.showMessage("处理已停止")
+        self.log_info("用户停止处理")
     
     def on_progress_updated(self, progress: int):
         """进度更新处理"""
@@ -1141,7 +1146,9 @@ class MainWindow(QMainWindow, LoggerMixin):
         if self.processing_thread and self.processing_thread.is_running():
             if show_confirm("确认退出", "正在处理文件，确定要退出应用程序吗？", self):
                 self.processing_thread.stop()
-                self.processing_thread.wait()
+                if not self.processing_thread.wait(3000):
+                    event.ignore()
+                    return
                 event.accept()
             else:
                 event.ignore()

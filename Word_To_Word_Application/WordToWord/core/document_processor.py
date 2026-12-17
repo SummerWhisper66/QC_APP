@@ -35,6 +35,15 @@ class DocumentProcessor:
         # 进度回调函数
         self.progress_callback = None
         self.status_callback = None
+        # 协作式取消检查回调（返回 True 表示用户请求停止）
+        self.cancel_check = None
+
+    def set_cancel_check(self, callback: Callable[[], bool]):
+        """设置取消检查回调"""
+        self.cancel_check = callback
+
+    def _is_cancelled(self) -> bool:
+        return bool(self.cancel_check and self.cancel_check())
     
     def set_progress_callback(self, callback: Callable[[int, int, str], None]):
         """
@@ -258,7 +267,8 @@ class DocumentProcessor:
                     self.source_files,
                     extraction_results,
                     target_headers,
-                    self._update_progress
+                    self._update_progress,
+                    cancel_check=self._is_cancelled
                 )
                 results.update(scene_one_results)
             else:
@@ -275,6 +285,9 @@ class DocumentProcessor:
 
                 # 逐个处理文件
                 for i, file_path in enumerate(self.source_files):
+                    if self._is_cancelled():
+                        results['cancelled'] = True
+                        break
                     self._update_progress(i + 1, len(self.source_files), f"处理文件: {os.path.basename(file_path)}")
 
                     # 获取文件匹配信息
@@ -300,6 +313,14 @@ class DocumentProcessor:
                     elif file_result['status'] == ProcessStatus.SKIPPED:
                         results['skipped_count'] += 1
             
+            # 用户停止处理：不保存部分结果，保持目标文档原样
+            if results.get('cancelled') or self._is_cancelled():
+                results['processing_success'] = False
+                results['error_message'] = "用户已停止处理"
+                self._update_status("处理已停止")
+                logger.info("用户停止处理，未保存目标文档")
+                return results
+
             # 第七步：保存目标文档
             if results['success_count'] > 0:
                 if self.content_merger.save_target_document():

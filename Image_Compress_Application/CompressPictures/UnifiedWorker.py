@@ -259,7 +259,7 @@ class UnifiedProcessingWorker(QThread):
                             self.file_signal.emit(file_path.name)
                             
                             # 处理图片
-                            success = processor.resize_image(file_path, output_file)
+                            success = processor.resize_image(file_path, output_file, cancel_flag=self)
                             
                             if success:
                                 processed_files += 1

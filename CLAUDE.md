@@ -32,7 +32,7 @@ Git 40 ｜ 依赖 41 ｜ CI发布 42 ｜ 文档 43 ｜ 运维恢复 44 ｜ 评�
 
 ## 项目是什么
 
-「应用程序启动器」（原目录名「综合项目_验货APP」）：一个 PyQt5 桌面工具箱，把 7 个独立的办公辅助小工具（图片导入 Word/Excel、压缩/裁剪/重命名图片、Word 文档合并、计算器工具）聚合在一个启动器窗口下，并可整体打包为单个 exe 分发。
+「羊阳DIY盒子」（原目录名「综合项目_验货APP」，旧名「应用程序启动器」）：一个 PyQt5 桌面工具箱，把 7 个独立的办公辅助小工具（图片导入 Word/Excel、压缩/裁剪/重命名图片、Word 文档合并、计算器工具）聚合在一个启动器窗口下，并可整体打包为单个 exe 分发。
 
 ## 常用命令
 
@@ -54,7 +54,7 @@ python -m venv .conda
 # 安装/更新依赖（根 requirements.txt 是统一来源；各子应用另有自己的 requirements.txt）
 .conda/python.exe -m pip install -r requirements.txt
 
-# 打包单文件 exe → dist/应用程序启动器.exe（等价于 打包应用程序.bat，bat 会先清空 build/ 和 dist/）
+# 打包单文件 exe → dist/羊阳DIY盒子.exe（等价于 打包应用程序.bat，bat 会先清空 build/ 和 dist/）
 .conda/python.exe -m PyInstaller build_exe.spec --clean --noconfirm
 
 # 单独运行某个子应用（每个子应用都有独立入口脚本）

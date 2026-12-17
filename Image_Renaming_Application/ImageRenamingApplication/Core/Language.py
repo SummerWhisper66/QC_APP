@@ -238,9 +238,9 @@ class LanguageManager:
         """获取排序类型的翻译"""
         return {
             "BY_NAME": self.getText("sort_by_name"),
-            "BY_NATURAL_NAME": self.getText("sort_by_natural_name"), 
-            "BY_CREATION_TIME": self.getText("sort_by_creation_time"),
-            "BY_MODIFICATION_TIME": self.getText("sort_by_modification_time"),
+            "BY_NATURAL_NAME": self.getText("sort_by_natural_name"),
+            "BY_CREATE_TIME": self.getText("sort_by_creation_time"),
+            "BY_MODIFY_TIME": self.getText("sort_by_modification_time"),
             "BY_SIZE": self.getText("sort_by_size"),
             "BY_EXTENSION": self.getText("sort_by_extension")
         } 

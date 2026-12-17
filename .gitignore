@@ -41,8 +41,11 @@ dist/
 .vs/
 .vscode/
 .idea/
-# Claude Code 本地个人配置（settings.local.json 等，不入库）
-.claude/
+# Claude Code 本地个人配置不入库；项目级验证技能（.claude/skills/）保留跟踪
+.claude/*
+!.claude/skills/
+# 验证技能运行产物（截图/日志）不入库
+.verify-evidence/
 .mypy_cache/
 .ropeproject
 .spyderproject

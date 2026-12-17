@@ -22,9 +22,7 @@ try:
     print(f"成功收集PyQt5: {len(pyqt5_datas)}个数据文件, {len(pyqt5_binaries)}个二进制文件, {len(pyqt5_hiddenimports)}个隐藏导入")
 except Exception as e:
     print(f"Warning: collect_all('PyQt5') failed: {e}")
-    pyqt5_datas = []
-    pyqt5_binaries = []
-    pyqt5_hiddenimports = []
+    raise
 
 # 收集Pillow (PIL)的所有文件
 try:
@@ -32,9 +30,7 @@ try:
     print(f"成功收集Pillow: {len(pillow_datas)}个数据文件, {len(pillow_binaries)}个二进制文件, {len(pillow_hiddenimports)}个隐藏导入")
 except Exception as e:
     print(f"Warning: collect_all('PIL') failed: {e}")
-    pillow_datas = []
-    pillow_binaries = []
-    pillow_hiddenimports = []
+    raise
 
 # 收集python-docx的所有文件
 try:
@@ -42,9 +38,7 @@ try:
     print(f"成功收集python-docx: {len(docx_datas)}个数据文件, {len(docx_binaries)}个二进制文件, {len(docx_hiddenimports)}个隐藏导入")
 except Exception as e:
     print(f"Warning: collect_all('docx') failed: {e}")
-    docx_datas = []
-    docx_binaries = []
-    docx_hiddenimports = []
+    raise
 
 # 收集openpyxl的所有文件
 try:
@@ -52,9 +46,7 @@ try:
     print(f"成功收集openpyxl: {len(openpyxl_datas)}个数据文件, {len(openpyxl_binaries)}个二进制文件, {len(openpyxl_hiddenimports)}个隐藏导入")
 except Exception as e:
     print(f"Warning: collect_all('openpyxl') failed: {e}")
-    openpyxl_datas = []
-    openpyxl_binaries = []
-    openpyxl_hiddenimports = []
+    raise
 
 # 收集所有子应用程序的模块
 # 定义各个子应用程序的包名
@@ -62,6 +54,8 @@ sub_app_modules = [
     'ImageToWord',  # Importing_Pictures_Into_Word
     'ImportingPicturesIntoExcel',
     'CompressPictures',  # Image_Compress_Application
+    'ImageCroppingApplication',  # Image_Cropping_Application
+    'ImageRenamingApplication',  # Image_Renaming_Application
     'WordToWord',
     'CalculatorTools',
 ]
@@ -283,7 +277,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='应用程序启动器',
+    name='羊阳DIY盒子',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

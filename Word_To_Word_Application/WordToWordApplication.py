@@ -70,19 +70,19 @@ def main():
         # 记录应用程序启动
         logger.info(f"启动 {APP_NAME} v{APP_VERSION}")
         
+        # 启用高DPI支持（必须在创建 QApplication 之前设置，否则 Qt 会忽略）
+        QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+        QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+
         # 创建QApplication实例
         app = QApplication(sys.argv)
         app.setApplicationName(APP_NAME)
         app.setApplicationVersion(APP_VERSION)
-        
+
         # 设置应用程序图标
         icon_path = os.path.join(os.path.dirname(__file__), 'WordToWord', 'icon', '羊.png')
         if os.path.exists(icon_path):
             app.setWindowIcon(QIcon(icon_path))
-        
-        # 设置应用程序属性
-        app.setAttribute(Qt.AA_EnableHighDpiScaling, True)
-        app.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
         
         # 创建主窗口
         main_window = MainWindow()

@@ -1,4 +1,5 @@
 from PyQt5.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QComboBox, QMessageBox, QToolButton)
+import os
 from PyQt5.QtCore import Qt, QEvent
 from math import gcd
 from PyQt5.QtGui import QIcon
@@ -130,7 +131,14 @@ class RatioDialog(QDialog):
             elif v1 and v2:
                 v1 = float(v1)
                 v2 = float(v2)
-                ratio = v1 / v2 if v2 != 0 else 0
+                if v2 == 0:
+                    self.result_label.setText('比例结果: 除数不能为零')
+                    self.simplify_label.setText('最简比:')
+                    self.logger.warning("比例计算失败: 第二个比值不能为零")
+                    self.input1.blockSignals(False)
+                    self.input2.blockSignals(False)
+                    return
+                ratio = v1 / v2
                 self.result_label.setText(f'比例结果: {ratio}')
                 
                 # 最简比
@@ -165,7 +173,8 @@ class RatioDialog(QDialog):
             self.logger.error(f"比例计算失败: {str(e)}")
     def show_help(self):
         try:
-            with open('CalculatorTools/ui/ratio_help.txt', 'r', encoding='utf-8') as f:
+            help_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ratio_help.txt')
+            with open(help_path, 'r', encoding='utf-8') as f:
                 help_text = f.read()
         except Exception:
             help_text = '未找到帮助文档。'

@@ -66,7 +66,8 @@ class SceneOneProcessor:
         }
     
     def process_files(self, source_files: List[str], extraction_results: Dict[str, Any],
-                     target_headers: Dict[str, Any], progress_callback=None) -> Dict[str, Any]:
+                     target_headers: Dict[str, Any], progress_callback=None,
+                     cancel_check=None) -> Dict[str, Any]:
         """
         处理场景一的文件
 
@@ -95,11 +96,16 @@ class SceneOneProcessor:
             'success_count': 0,
             'failed_count': 0,
             'skipped_count': 0,
-            'file_results': {}
+            'file_results': {},
+            'cancelled': False
         }
 
         # 逐个处理文件
         for i, file_path in enumerate(source_files):
+            if cancel_check and cancel_check():
+                logger.info("用户停止处理，中止剩余文件的合并")
+                results['cancelled'] = True
+                break
             if progress_callback:
                 progress_callback(i + 1, len(source_files), f"处理文件: {os.path.basename(file_path)}")
 

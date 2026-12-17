@@ -123,6 +123,9 @@ class FileProcessor(QObject):
             
             # 处理每个文件
             for index, filename in enumerate(sorted_image_files):
+                if not self.is_processing:
+                    self.logger.info("用户停止了文件处理，终止剩余任务")
+                    break
                 try:
                     # 更新进度
                     progress = int((index / total_files) * 100)
@@ -166,6 +169,13 @@ class FileProcessor(QObject):
                     self.logger.error(error_msg)
                     continue
             
+            # 如果用户停止处理，不再发送完成进度与“处理完成”信号
+            if not self.is_processing:
+                stop_msg = "处理已停止"
+                self.statusUpdated.emit(stop_msg)
+                self.logger.info(stop_msg)
+                return False
+
             # 更新最终进度
             self.progressUpdated.emit(100)
             

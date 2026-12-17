@@ -1,4 +1,4 @@
-# 应用程序启动器（验货 APP 工具箱）
+# 羊阳DIY盒子（验货 APP 工具箱）
 
 基于 **PyQt5** 的 Windows 桌面工具箱：一个启动器窗口聚合 7 个独立的验货/办公辅助小工具（图片导入 Word/Excel、压缩/裁剪/重命名图片、Word 文档合并、计算器），并可用 PyInstaller 打包为**单个 exe** 分发。
 
@@ -64,7 +64,7 @@ python -m venv .conda
 # 新环境需先安装打包工具（打包脚本会自动检查并安装 PyInstaller）
 .conda/Scripts/python.exe -m pip install pyinstaller
 
-# 产出 dist/应用程序启动器.exe（或直接运行 打包应用程序.bat，会先清空 build/ 与 dist/）
+# 产出 dist/羊阳DIY盒子.exe（或直接运行 打包应用程序.bat，会先清空 build/ 与 dist/）
 .conda/Scripts/python.exe -m PyInstaller build_exe.spec --clean --noconfirm
 ```
 

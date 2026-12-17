@@ -1,6 +1,6 @@
 # 01 项目事实卡
 
-- 项目名 / 一句话目标：综合项目_验货APP（应用程序启动器）——用于聚合 7 个验货/办公辅助工具的 PyQt5 桌面程序，并打包为单个 exe 分发
+- 项目名 / 一句话目标：综合项目_验货APP（羊阳DIY盒子）——用于聚合 7 个验货/办公辅助工具的 PyQt5 桌面程序，并打包为单个 exe 分发
 - 仓库形态：平铺多子应用单仓库：根目录启动器 `应用程序入口.py` + 7 个独立子应用目录（各自含入口脚本、包目录、README.md、requirements.txt）
 - 前端 / 后端：无 Web 前端、无独立后端（GUI 与逻辑同进程）；GUI 框架 PyQt5 5.15.11 ｜ 运行时版本：Python 3.11.14（维护者本机 `.conda/` 虚拟环境；已被 `.gitignore` 忽略、不入库，新 clone 需自建）
 - 依赖版本：Pillow 12.1.0、numpy 2.4.0、python-docx 1.2.0、lxml 6.0.2、openpyxl 3.1.5、psutil 7.2.1、PyInstaller 6.17.0（统一来源 `requirements.txt`）
@@ -9,7 +9,7 @@
 - 依赖版本：Pillow 12.1.0、numpy 2.4.0、python-docx 1.2.0、lxml 6.0.2、openpyxl 3.1.5、psutil 7.2.1、PyInstaller 6.17.0（统一来源 `requirements.txt`）
 - 数据库 / 缓存 / 存储：无数据库、无缓存、无服务端存储；配置持久化为各子应用包内 `config.json`，日志为本地 `.log` 文件
 - 包管理器：仓库内嵌 conda 目录 `.conda/`，统一用 `.conda/python.exe -m pip`；禁止使用系统 Python 或混用其它环境
-- 交付平台：仅 Windows 桌面；启动/打包脚本为 `.bat`/`.ps1`，交付物为单文件 `dist/应用程序启动器.exe`
+- 交付平台：仅 Windows 桌面；启动/打包脚本为 `.bat`/`.ps1`，交付物为单文件 `dist/羊阳DIY盒子.exe`
 
 ## 常用命令（唯一入口）
 - 新建环境（仅新 clone）：`python -m venv .conda` 后 `.conda/Scripts/python.exe -m pip install -r requirements.txt`

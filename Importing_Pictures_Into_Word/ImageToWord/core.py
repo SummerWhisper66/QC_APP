@@ -12,6 +12,14 @@ from .logger_config import get_logger
 # 获取日志记录器
 logger = get_logger()
 
+
+def _is_subpath(path, folder):
+    """判断 path 是否位于 folder 内（避免 startswith 把 out2 误判为 out 的子路径）"""
+    try:
+        return os.path.commonpath([os.path.abspath(path), os.path.abspath(folder)]) == os.path.abspath(folder)
+    except ValueError:
+        return False
+
 # Construct the absolute path to config.json relative to this file (core.py)
 """
 1.os.path.abspath(__file__) 获取 core.py 文件自身的绝对路径。
@@ -375,7 +383,6 @@ class Worker(QThread):
         if self.is_cancelled():
             logger.info("任务在扫描前被取消")
             self.cancelled.emit()
-            self.finished.emit()
             return
             
         # 预先收集所有支持格式的图片路径并计算总数
@@ -384,19 +391,18 @@ class Worker(QThread):
             if self.is_cancelled():
                 logger.info("任务在扫描过程中被取消")
                 self.cancelled.emit()
-                self.finished.emit()
                 return
                 
             # Skip the output folder to prevent processing generated files if it's inside root_folder
             abs_output_folder = os.path.abspath(self.output_folder)
-            if os.path.abspath(dirpath).startswith(abs_output_folder):
+            if _is_subpath(dirpath, abs_output_folder):
                 continue
             # Skip the compress path folder if it's inside root_folder and different from both output_folder and root_folder
             if self.compress_path:
                 abs_compress_path = os.path.abspath(self.compress_path)
                 abs_root_folder = os.path.abspath(self.root_folder)
                 # Only skip if compress path is different from both root folder and output folder
-                if os.path.abspath(dirpath).startswith(abs_compress_path) and \
+                if _is_subpath(dirpath, abs_compress_path) and \
                    abs_compress_path != abs_output_folder and \
                    abs_compress_path != abs_root_folder:
                     continue
@@ -419,7 +425,6 @@ class Worker(QThread):
         if self.is_cancelled():
             logger.info("任务在开始处理前被取消")
             self.cancelled.emit()
-            self.finished.emit()
             return
 
         logger.info(f"找到 {total_images} 个支持的图片文件")
@@ -457,7 +462,6 @@ class Worker(QThread):
             if self.is_cancelled():
                 logger.info(f"任务在处理目录 {dir_key} 前被取消")
                 self.cancelled.emit()
-                self.finished.emit()
                 return
                 
             image_list = images_by_dir[dir_key] # Get the corresponding image list
@@ -525,7 +529,6 @@ class Worker(QThread):
                     if self.is_cancelled():
                         logger.info(f"任务在处理图片 {os.path.basename(image_path)} 时被取消")
                         self.cancelled.emit()
-                        self.finished.emit()
                         return
                         
                     # 每处理一定数量的图片后检查内存

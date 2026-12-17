@@ -250,7 +250,11 @@ class ImageProcessor:
             
             # 最终调整到目标尺寸
             resized_image = image.resize(target_size, Image.LANCZOS)
-            
+
+            # JPEG 不支持 RGBA/P 等模式，保存前统一转为 RGB
+            if self.config.format.upper() == 'JPEG' and resized_image.mode not in ('RGB', 'L'):
+                resized_image = resized_image.convert('RGB')
+
             # 保存
             quality = max(1, min(100, self.config.quality))
             resized_image.save(
@@ -271,9 +275,12 @@ class ImageProcessor:
             logger.error(f"处理大图片失败: {str(e)}")
             return False
 
-    def resize_image(self, input_path: Union[str, Path], output_path: Union[str, Path]) -> bool:
+    def resize_image(self, input_path: Union[str, Path], output_path: Union[str, Path], cancel_flag=None) -> bool:
         """优化的图片调整方法"""
         try:
+            if cancel_flag and getattr(cancel_flag, 'is_cancelled', False):
+                logger.info(f"任务已取消，跳过处理: {input_path}")
+                return False
             # 输入验证
             input_path = Path(input_path)
             output_path = Path(output_path)
@@ -308,7 +315,16 @@ class ImageProcessor:
                     # 标准处理
                     resizing_method = Image.LANCZOS if self.config.maintain_aspect_ratio else Image.BICUBIC
                     resized_image = image.resize(new_size, resizing_method)
-                    
+
+                    if cancel_flag and getattr(cancel_flag, 'is_cancelled', False):
+                        logger.info(f"任务已取消，跳过保存: {input_path}")
+                        resized_image.close()
+                        return False
+
+                    # JPEG 不支持 RGBA/P 等模式，保存前统一转为 RGB
+                    if self.config.format.upper() == 'JPEG' and resized_image.mode not in ('RGB', 'L'):
+                        resized_image = resized_image.convert('RGB')
+
                     # 保存图片
                     quality = max(1, min(100, self.config.quality))
                     resized_image.save(
@@ -397,10 +413,16 @@ class ImageProcessor:
                         rel_path = input_path.relative_to(input_folder)
                     except ValueError:
                         # 如果无法计算相对路径，使用文件名
-                        rel_path = input_path.name
-                    
+                        rel_path = Path(input_path.name)
+
+                    # 输出格式与源格式不同时，同步替换输出扩展名，避免扩展名与内容格式不符
+                    _format_ext_map = {'JPEG': '.jpg', 'PNG': '.png', 'BMP': '.bmp'}
+                    _target_ext = _format_ext_map.get(self.config.format.upper())
+                    if _target_ext:
+                        rel_path = rel_path.with_suffix(_target_ext)
+
                     output_path = output_folder / rel_path
-                    future = executor.submit(self.resize_image, input_path, output_path)
+                    future = executor.submit(self.resize_image, input_path, output_path, cancel_flag=cancel_flag)
                     future_to_file[future] = str(input_path)
 
                 # 处理完成的任务
@@ -444,7 +466,8 @@ class ImageProcessor:
                        f"失败: {self.processing_stats['failed_files']}, "
                        f"总计: {self.processing_stats['total_files']}, "
                        f"用时: {processing_time:.2f}秒")
-            return self.processing_stats
+
+        return self.processing_stats
 
     @classmethod
     def load_config(cls, config_path: Union[str, Path]) -> Optional[ProcessingConfig]:

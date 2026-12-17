@@ -18,7 +18,7 @@ import traceback
 # 修复Qt平台插件找不到的问题
 if hasattr(sys, 'frozen'):
     # 如果是打包后的exe文件
-    os.environ['QT_PLUGIN_PATH'] = os.path.join(sys._MEIPASS, 'PyQt5', 'Qt5', 'plugins')
+    os.environ['QT_PLUGIN_PATH'] = os.path.join(getattr(sys, '_MEIPASS', ''), 'PyQt5', 'Qt5', 'plugins')
 else:
     # 开发环境，自动检测PyQt5插件路径
     try:
@@ -143,7 +143,7 @@ FALLBACK_QSS = (
 
 
 class ApplicationLauncher(QWidget):
-    """应用程序启动器主窗口"""
+    """羊阳DIY盒子 主窗口"""
 
     def __init__(self):
         super().__init__()
@@ -188,12 +188,12 @@ class ApplicationLauncher(QWidget):
         self.nav_list = QListWidget()
         self.nav_list.setObjectName("navList")
         self.nav_list.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.nav_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.nav_list.setFocusPolicy(Qt.StrongFocus)
+        self.nav_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nav_list.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         for app_name, spec in APP_SPECS.items():
             label = APP_DETAILS.get(app_name, {}).get('label', spec['title'])
             item = QListWidgetItem(label)
-            item.setData(Qt.UserRole, app_name)
+            item.setData(Qt.ItemDataRole.UserRole, app_name)
             item.setSizeHint(QSize(0, 44))
             self.nav_list.addItem(item)
         self.nav_list.currentItemChanged.connect(self._on_current_item_changed)
@@ -241,34 +241,34 @@ class ApplicationLauncher(QWidget):
 
         self.detail_title = QLabel()
         self.detail_title.setObjectName("detailTitle")
-        self.detail_title.setTextFormat(Qt.PlainText)
+        self.detail_title.setTextFormat(Qt.TextFormat.PlainText)
         detail_layout.addWidget(self.detail_title)
         detail_layout.addSpacing(10)
 
         self.detail_desc = QLabel()
         self.detail_desc.setObjectName("detailDesc")
-        self.detail_desc.setTextFormat(Qt.PlainText)
+        self.detail_desc.setTextFormat(Qt.TextFormat.PlainText)
         self.detail_desc.setWordWrap(True)
         detail_layout.addWidget(self.detail_desc)
         detail_layout.addSpacing(12)
 
         self.detail_note = QLabel()
         self.detail_note.setObjectName("detailNote")
-        self.detail_note.setTextFormat(Qt.PlainText)
+        self.detail_note.setTextFormat(Qt.TextFormat.PlainText)
         self.detail_note.setWordWrap(True)
         detail_layout.addWidget(self.detail_note)
         detail_layout.addSpacing(8)
 
         self.detail_tip = QLabel()
         self.detail_tip.setObjectName("detailTip")
-        self.detail_tip.setTextFormat(Qt.PlainText)
+        self.detail_tip.setTextFormat(Qt.TextFormat.PlainText)
         self.detail_tip.setWordWrap(True)
         detail_layout.addWidget(self.detail_tip)
         detail_layout.addStretch(1)
 
         self.status_label = QLabel()
         self.status_label.setObjectName("statusLabel")
-        self.status_label.setTextFormat(Qt.PlainText)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.hide()
         detail_layout.addWidget(self.status_label)
         detail_layout.addSpacing(8)
@@ -303,7 +303,8 @@ class ApplicationLauncher(QWidget):
         pixmap = QPixmap(self._background_path)
         if pixmap.isNull():
             return
-        pixmap = pixmap.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        pixmap = pixmap.scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                               Qt.TransformationMode.SmoothTransformation)
         palette = QPalette()
         palette.setBrush(QPalette.Background, QBrush(pixmap))
         self.setPalette(palette)
@@ -315,6 +316,8 @@ class ApplicationLauncher(QWidget):
     def center_window(self):
         """将窗口居中显示"""
         screen = QApplication.primaryScreen()
+        if screen is None:
+            return
         screen_geometry = screen.availableGeometry()
         window_geometry = self.frameGeometry()
         x_pos = (screen_geometry.width() - window_geometry.width()) // 2
@@ -329,7 +332,7 @@ class ApplicationLauncher(QWidget):
         """读取 launcher.qss：兼容开发态（__file__）与打包态（sys._MEIPASS）"""
         base_path = os.path.dirname(os.path.abspath(__file__))
         if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
-            base_path = sys._MEIPASS
+            base_path = getattr(sys, '_MEIPASS', base_path)
         qss_path = os.path.join(base_path, 'launcher.qss')
         try:
             with open(qss_path, 'r', encoding='utf-8') as f:
@@ -350,12 +353,13 @@ class ApplicationLauncher(QWidget):
 
     def _current_app_name(self):
         item = self.nav_list.currentItem()
-        return item.data(Qt.UserRole) if item is not None else None
+        return item.data(Qt.ItemDataRole.UserRole) if item is not None else None
 
     def select_app(self, app_name):
         """按注册表键选中对应导航项（纯 UI 选中，不启动）"""
         for row in range(self.nav_list.count()):
-            if self.nav_list.item(row).data(Qt.UserRole) == app_name:
+            item = self.nav_list.item(row)
+            if item is not None and item.data(Qt.ItemDataRole.UserRole) == app_name:
                 self.nav_list.setCurrentRow(row)
                 return
 
@@ -378,7 +382,7 @@ class ApplicationLauncher(QWidget):
 
     def eventFilter(self, obj, event):
         """监听子窗口显示/隐藏/关闭，刷新「已打开」状态（只读监听，不改子窗口行为）"""
-        if event.type() in (QEvent.Hide, QEvent.Show, QEvent.Close):
+        if event.type() in (QEvent.Type.Hide, QEvent.Type.Show, QEvent.Type.Close):
             if obj in self.app_windows.values():
                 self._refresh_detail()
         return super().eventFilter(obj, event)
@@ -390,7 +394,7 @@ class ApplicationLauncher(QWidget):
             return
         spec = APP_SPECS[app_name]
         detail = APP_DETAILS.get(app_name, {})
-        label = detail.get('label', spec['title'])
+        label = str(detail.get('label') or spec.get('title') or '')
         self.detail_title.setText(label)
         self.detail_desc.setText(detail.get('desc', ''))
         note = detail.get('note', '')
@@ -435,7 +439,7 @@ class ApplicationLauncher(QWidget):
         try:
             # 在打包后的exe中，使用sys._MEIPASS来找到数据文件
             if hasattr(sys, 'frozen') and hasattr(sys, '_MEIPASS'):
-                base_path = sys._MEIPASS
+                base_path = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
             else:
                 base_path = os.path.dirname(os.path.abspath(__file__))
 
@@ -474,7 +478,7 @@ def main():
     """主函数"""
     try:
         # 仅开启高分屏图片采样（让背景图/图标在缩放下更清晰，不改变窗口逻辑尺寸）
-        QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+        QApplication.setAttribute(Qt.ApplicationAttribute.AA_UseHighDpiPixmaps, True)
         app = QApplication(sys.argv)
         app.setApplicationName("羊阳DIY盒子")
         app.setApplicationVersion("1.0.0")

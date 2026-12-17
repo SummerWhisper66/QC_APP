@@ -191,11 +191,12 @@ class PreviewDialog(QDialog):
                 unmatched_files += 1
         
         # 显示统计信息
+        match_rate = (matched_files / total_files * 100) if total_files else 0.0
         stats_text = f"""
         总文件数: {total_files}
         已匹配文件: {matched_files}
         未匹配文件: {unmatched_files}
-        匹配率: {(matched_files/total_files*100):.1f}% (如果有未匹配文件，将插入到文档末尾)
+        匹配率: {match_rate:.1f}% (如果有未匹配文件，将插入到文档末尾)
         """
         
         self.stats_label.setText(stats_text.strip())

@@ -402,12 +402,11 @@ class ContentMerger:
             if target_location:
                 self._clear_content_under_header(target_location, insertion_point)
 
-            # 在指定位置插入表格
+            # 在指定位置插入表格（多个表格都插在同一段落前，后插入的表格自然排在前一个之后）
             for table_info in table_data.get('tables', []):
                 if not self._insert_single_table(table_info, insertion_point):
                     logger.warning(f"插入表格 {table_info.get('index', 'unknown')} 失败")
                     return False
-                insertion_point += 1  # 为下一个表格调整插入点
 
             logger.info(f"成功插入 {len(table_data.get('tables', []))} 个表格")
             return True
@@ -554,10 +553,26 @@ class ContentMerger:
 
             # 查找匹配的标题（通过文本内容匹配，而不是键匹配）
             header_info = None
+            search_name = header_name.strip()
             for unique_key, info in headers.items():
-                if info.get('text', '').strip() == header_name.strip():
+                if info.get('text', '').strip() == search_name:
                     header_info = info
                     break
+
+            # 与插入点逻辑保持一致：精确匹配失败时按包含关系模糊匹配
+            if header_info is None:
+                for unique_key, info in headers.items():
+                    header_text = info.get('text', '').strip()
+                    if header_text and (search_name in header_text or header_text in search_name):
+                        header_info = info
+                        break
+
+            # 兜底：insertion_point 由标题 paragraph_index + 1 计算而来，据此定位标题
+            if header_info is None and isinstance(start_index, int) and start_index > 0:
+                for unique_key, info in headers.items():
+                    if info.get('paragraph_index') == start_index - 1:
+                        header_info = info
+                        break
 
             if header_info is None:
                 logger.warning(f"未找到标题: {header_name}")
@@ -565,20 +580,13 @@ class ContentMerger:
             header_level = header_info.get('level', 1)
             header_index = header_info.get('paragraph_index')
 
-            # 找到下一个同级或更高级标题的位置
+            # 找到下一个同级或更高级标题的位置（复用统一的标题识别，含加粗伪标题）
             next_header_index = len(self.target_document.paragraphs)
-
-            for i in range(header_index + 1, len(self.target_document.paragraphs)):
-                para = self.target_document.paragraphs[i]
-                if para.style.name.startswith('Heading'):
-                    # 提取标题级别
-                    try:
-                        para_level = int(para.style.name.replace('Heading ', ''))
-                        if para_level <= header_level:
-                            next_header_index = i
-                            break
-                    except:
-                        continue
+            for info in headers.values():
+                idx = info.get('paragraph_index')
+                if idx is not None and idx > header_index and info.get('level', 1) <= header_level:
+                    if idx < next_header_index:
+                        next_header_index = idx
 
             # 首先删除标题下的所有表格（通过XML直接删除）
             self._delete_all_tables_under_header(header_index, next_header_index)
@@ -1332,11 +1340,18 @@ class ContentMerger:
                         temp_path = temp_file.name
 
                     try:
-                        # 使用源文档原始尺寸插入图片，确保尺寸完全一致
-                        run.add_picture(temp_path,
-                                      width=width_param,
-                                      height=height_param)
-                        logger.info(f"成功插入图片 {i+1}/{len(images)} (源文档尺寸: {SOURCE_WIDTH}x{SOURCE_HEIGHT}{size_unit})")
+                        # 优先使用源文档提取出的原始宽高，缺失时才回退到默认尺寸
+                        src_width = image_data.get('width')
+                        src_height = image_data.get('height')
+                        if src_width is not None and src_height is not None:
+                            run.add_picture(temp_path, width=src_width, height=src_height)
+                        elif src_width is not None:
+                            run.add_picture(temp_path, width=src_width)
+                        elif src_height is not None:
+                            run.add_picture(temp_path, height=src_height)
+                        else:
+                            run.add_picture(temp_path, width=width_param, height=height_param)
+                        logger.info(f"成功插入图片 {i+1}/{len(images)}")
 
                     finally:
                         # 清理临时文件

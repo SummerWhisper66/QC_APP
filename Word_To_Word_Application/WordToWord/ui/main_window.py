@@ -31,6 +31,11 @@ class ProcessingThread(QThread):
         super().__init__()
         self.processor = processor
         self.target_documents = target_documents or []
+        self._stop_requested = False
+
+    def request_stop(self):
+        """请求协作式停止（在文件边界安全退出，不强行终止线程）"""
+        self._stop_requested = True
 
     def run(self):
         """运行处理线程"""
@@ -38,6 +43,7 @@ class ProcessingThread(QThread):
             # 设置回调函数
             self.processor.set_progress_callback(self.progress_updated.emit)
             self.processor.set_status_callback(self.status_updated.emit)
+            self.processor.set_cancel_check(lambda: self._stop_requested)
 
             if len(self.target_documents) <= 1:
                 # 单个目标文档处理
@@ -70,6 +76,9 @@ class ProcessingThread(QThread):
         overall_skipped = 0
 
         for i, target_doc in enumerate(self.target_documents):
+            if self._stop_requested:
+                logger.info("用户停止处理，中止剩余目标文档")
+                break
             try:
                 # 更新整体进度
                 self.status_updated.emit(f"正在处理目标文档 {i+1}/{total_targets}: {os.path.basename(target_doc)}")
@@ -107,6 +116,18 @@ class ProcessingThread(QThread):
                     'failed_count': 0,
                     'skipped_count': 0
                 })
+
+        if self._stop_requested:
+            return {
+                'processing_success': False,
+                'is_batch_mode': True,
+                'total_targets': total_targets,
+                'success_count': overall_success,
+                'failed_count': overall_failed,
+                'skipped_count': overall_skipped,
+                'batch_results': batch_results,
+                'error_message': '用户已停止处理'
+            }
 
         return {
             'processing_success': overall_success > 0,
@@ -594,6 +615,8 @@ class MainWindow(QMainWindow):
                     if not self.confirm_missing_titles(missing_titles):
                         self.log_message("用户取消了标题创建，预览中止")
                         self.status_bar.showMessage("预览已取消")
+                        self.start_btn.setEnabled(False)
+                        self.preview_info = None
                         return
 
                 self.show_preview_dialog()
@@ -680,13 +703,12 @@ class MainWindow(QMainWindow):
         self.processing_thread.start()
 
     def stop_processing(self):
-        """停止处理"""
+        """停止处理（协作式：在当前文件处理完后安全停止，不强制终止线程）"""
         if self.processing_thread and self.processing_thread.isRunning():
-            self.processing_thread.terminate()
-            self.processing_thread.wait()
-            self.set_processing_state(False)
-            self.log_message("处理已停止")
-            self.status_bar.showMessage("处理已停止")
+            self.processing_thread.request_stop()
+            self.stop_btn.setEnabled(False)
+            self.log_message("正在停止处理，等待当前文件完成后结束...")
+            self.status_bar.showMessage("正在停止处理...")
 
     def set_processing_state(self, processing: bool):
         """设置处理状态"""
@@ -719,6 +741,11 @@ class MainWindow(QMainWindow):
     def processing_finished(self, results: dict):
         """处理完成"""
         self.set_processing_state(False)
+
+        if results.get('error_message') == '用户已停止处理':
+            self.status_bar.showMessage("处理已停止")
+            self.log_message("用户已停止处理，目标文档未保存")
+            return
 
         # 显示结果
         self.show_results_dialog(results)
@@ -766,8 +793,11 @@ class MainWindow(QMainWindow):
             )
 
             if reply == QMessageBox.Yes:
-                self.processing_thread.terminate()
-                self.processing_thread.wait()
+                self.processing_thread.request_stop()
+                if not self.processing_thread.wait(5000):
+                    QMessageBox.information(self, "正在停止", "当前文件仍在处理中，请稍候再关闭窗口。")
+                    event.ignore()
+                    return
                 event.accept()
             else:
                 event.ignore()

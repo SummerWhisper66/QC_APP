@@ -14,6 +14,14 @@ from .logger_config import get_logger
 # 获取日志记录器
 logger = get_logger()
 
+
+def _is_subpath(path, folder):
+    """判断 path 是否位于 folder 内（避免 startswith 把 out2 误判为 out 的子路径）"""
+    try:
+        return os.path.commonpath([os.path.abspath(path), os.path.abspath(folder)]) == os.path.abspath(folder)
+    except ValueError:
+        return False
+
 class FolderScanner:
     """统一的文件夹扫描类，一次扫描收集所有需要的信息，避免重复扫描"""
     
@@ -54,14 +62,14 @@ class FolderScanner:
                 
                 # 跳过输出文件夹
                 abs_output_folder = os.path.abspath(self.output_folder)
-                if os.path.abspath(dirpath).startswith(abs_output_folder):
+                if _is_subpath(dirpath, abs_output_folder):
                     continue
                     
                 # 跳过压缩文件夹（如果与输入和输出路径都不同）
                 if self.compress_path:
                     abs_compress_path = os.path.abspath(self.compress_path)
                     abs_root_folder = os.path.abspath(self.root_folder)
-                    if (os.path.abspath(dirpath).startswith(abs_compress_path) and 
+                    if (_is_subpath(dirpath, abs_compress_path) and 
                         abs_compress_path != abs_output_folder and 
                         abs_compress_path != abs_root_folder):
                         continue
@@ -778,7 +786,7 @@ class ImportingPicturesIntoWordApp(QWidget):
             for dirpath, dirnames, filenames in os.walk(root_folder):
                 # Skip output and compress folders
                 abs_output_folder = os.path.abspath(output_folder)
-                if os.path.abspath(dirpath).startswith(abs_output_folder):
+                if _is_subpath(dirpath, abs_output_folder):
                     # Prevent recursion into output folder
                     dirnames[:] = [] # Don't walk deeper into this path
                     continue
@@ -786,7 +794,7 @@ class ImportingPicturesIntoWordApp(QWidget):
                     abs_compress_path = os.path.abspath(compress_path)
                     abs_root_folder = os.path.abspath(root_folder)
                     # 修复：只有当压缩路径不等于输入路径且不等于输出路径时，才跳过压缩路径扫描
-                    if (os.path.abspath(dirpath).startswith(abs_compress_path) and 
+                    if (_is_subpath(dirpath, abs_compress_path) and 
                         abs_compress_path != abs_output_folder and 
                         abs_compress_path != abs_root_folder):
                          # Prevent recursion into compress folder (if different from output and root)
@@ -843,14 +851,14 @@ class ImportingPicturesIntoWordApp(QWidget):
             for dirpath, dirnames, filenames in os.walk(root_folder):
                 # Skip output and compress folders
                 abs_output_folder = os.path.abspath(output_folder)
-                if os.path.abspath(dirpath).startswith(abs_output_folder):
+                if _is_subpath(dirpath, abs_output_folder):
                     dirnames[:] = []
                     continue
                 if compress_path:
                     abs_compress_path = os.path.abspath(compress_path)
                     abs_root_folder = os.path.abspath(root_folder)
                     # 修复：只有当压缩路径不等于输入路径且不等于输出路径时，才跳过压缩路径扫描
-                    if (os.path.abspath(dirpath).startswith(abs_compress_path) and 
+                    if (_is_subpath(dirpath, abs_compress_path) and 
                         abs_compress_path != abs_output_folder and 
                         abs_compress_path != abs_root_folder):
                          dirnames[:] = []
@@ -881,13 +889,13 @@ class ImportingPicturesIntoWordApp(QWidget):
         for dirpath, dirnames, filenames in os.walk(root_folder):
             # Skip output and compress folders
             abs_output_folder = os.path.abspath(output_folder)
-            if os.path.abspath(dirpath).startswith(abs_output_folder):
+            if _is_subpath(dirpath, abs_output_folder):
                 continue
             if compress_path:
                 abs_compress_path = os.path.abspath(compress_path)
                 abs_root_folder = os.path.abspath(root_folder)
                 # 修复：只有当压缩路径不等于输入路径且不等于输出路径时，才跳过压缩路径扫描
-                if (os.path.abspath(dirpath).startswith(abs_compress_path) and 
+                if (_is_subpath(dirpath, abs_compress_path) and 
                     abs_compress_path != abs_output_folder and 
                     abs_compress_path != abs_root_folder):
                     continue
@@ -913,12 +921,12 @@ class ImportingPicturesIntoWordApp(QWidget):
             for dirpath, dirnames, filenames in os.walk(root_folder):
                 # Skip output and compress folders
                 abs_output_folder = os.path.abspath(output_folder)
-                if os.path.abspath(dirpath).startswith(abs_output_folder):
+                if _is_subpath(dirpath, abs_output_folder):
                     continue
                 if compress_path:
                     abs_compress_path = os.path.abspath(compress_path)
                     abs_root_folder = os.path.abspath(root_folder)
-                    if os.path.abspath(dirpath).startswith(abs_compress_path) and \
+                    if _is_subpath(dirpath, abs_compress_path) and \
                        abs_compress_path != abs_output_folder and \
                        abs_compress_path != abs_root_folder:
                         continue
@@ -1048,6 +1056,16 @@ class ImportingPicturesIntoWordApp(QWidget):
             self.cancel_button.setEnabled(False)
             self.progress_bar.setValue(0)
             self.status_label.setText("就绪")
+
+    def closeEvent(self, event):
+        """关闭窗口前等待后台线程安全结束，避免销毁运行中的 QThread"""
+        if hasattr(self, 'worker') and self.worker is not None and self.worker.isRunning():
+            self.worker.cancel()
+            if not self.worker.wait(5000):
+                QMessageBox.information(self, "正在停止", "后台任务正在停止，请稍候再关闭窗口。")
+                event.ignore()
+                return
+        event.accept()
 
     def paintEvent(self, event):
         # Call the parent class's paintEvent first to draw widgets

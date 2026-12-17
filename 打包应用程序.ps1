@@ -91,7 +91,7 @@ Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "打包完成！" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "可执行文件位置: dist\应用程序启动器.exe" -ForegroundColor Cyan
+Write-Host "可执行文件位置: dist\羊阳DIY盒子.exe" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "提示：" -ForegroundColor Yellow
 Write-Host "- 如果打包的exe文件无法运行，请检查是否有缺失的依赖" -ForegroundColor White

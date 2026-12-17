@@ -58,11 +58,12 @@ class ProcessingWorker(QThread):
                     quality=self.config["image_quality"],
                     force_resize=self.config["force_resize"],
                     thread_count=self.config["thread_count"],
-                    progress_callback=image_progress_callback
+                    progress_callback=image_progress_callback,
+                    files_to_skip=self.config.get("files_to_skip")
                 )
                 
                 if self.image_processor.is_processing_stopped():
-                    self.finished.emit(False, "处理被用户取消")
+                    self.finished.emit(False, "处理已取消")
                     return
                 
                 # 图片来源是压缩后的文件夹
@@ -136,9 +137,14 @@ class ProcessingWorker(QThread):
                 vertical_spacing_cm=self.config["vertical_spacing"],
                 excel_name=self.config["excel_name"],
                 column_width_coefficient=self.config["column_width_coefficient"],
-                progress_callback=excel_progress_callback
+                progress_callback=excel_progress_callback,
+                stop_check=self.image_processor.is_processing_stopped
             )
-            
+
+            if self.image_processor.is_processing_stopped() or excel_path is None:
+                self.finished.emit(False, "处理已取消")
+                return
+
             self.progress_updated.emit(100)
             self.progress_text_updated.emit("") # 处理完成，清空文本
             self.status_updated.emit("处理完成")
@@ -863,14 +869,21 @@ class MainWindow(QMainWindow):
             self.reset_processing_state()
     
     def stop_processing(self):
-        """停止处理"""
+        """停止处理（请求后台线程协作式停止，不阻塞界面）"""
         if self.processing_worker and self.processing_worker.isRunning():
             self.processing_worker.stop_processing()
-            self.processing_worker.wait(3000)
-            
-        self.start_btn.setEnabled(True)
-        self.stop_btn.setEnabled(False)
-        self.status_bar.showMessage("处理已停止")
+            self.stop_btn.setEnabled(False)
+            self.status_bar.showMessage("正在停止处理...")
+
+    def closeEvent(self, event):
+        """关闭前等待后台线程安全结束，避免销毁运行中的 QThread"""
+        if self.processing_worker and self.processing_worker.isRunning():
+            self.processing_worker.stop_processing()
+            if not self.processing_worker.wait(5000):
+                MessageDialogs.show_warning(self, "正在停止", "后台任务正在停止，请稍候再关闭窗口。")
+                event.ignore()
+                return
+        event.accept()
     
     def update_progress(self, value):
         """更新进度条"""
@@ -888,7 +901,7 @@ class MainWindow(QMainWindow):
         try:
             structure_info = self.image_processor.scan_folder_structure(config["input_folder"])
             if structure_info["total_images"] == 0:
-                MessageDialogs.show_warning("未发现图片", "在指定的输入文件夹及其子文件夹中未找到任何支持的图片文件。")
+                MessageDialogs.show_warning(self, "未发现图片", "在指定的输入文件夹及其子文件夹中未找到任何支持的图片文件。")
                 return False
 
             dialog_title = "确认文件夹结构"
@@ -1062,10 +1075,13 @@ class MainWindow(QMainWindow):
     def on_processing_finished(self, success, message):
         """处理完成回调"""
         self.reset_processing_state()
-        
+
         if success:
             MessageDialogs.show_info(self, "处理完成", message)
             self.logger.info(f"处理任务完成: {message}")
+        elif message == "处理已取消":
+            self.status_bar.showMessage("处理已停止")
+            self.logger.info("处理任务已取消")
         else:
             MessageDialogs.show_error(self, "处理失败", message)
             self.logger.error(f"处理任务失败: {message}")
