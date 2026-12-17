@@ -67,7 +67,7 @@ python -m venv .conda
 ## 架构要点
 
 - **同进程加载，不是多进程**：[应用程序入口.py](应用程序入口.py) 的 `ApplicationLauncher` 只有一个 QApplication。子应用由 `APP_SPECS` 注册表声明（标题/目录/模块/窗口类），统一走 `launch_app(name)`：将子应用目录 `sys.path.insert(0, ...)` 后 `importlib` 动态导入主窗口类，实例存入 `self.app_windows` dict（已打开则激活置前而非重建）。
-- **新增子应用要同步改四处**：① 启动器加按钮并在 `APP_SPECS` 登记；② [build_exe.spec](build_exe.spec) 的 `pathex_list`、`hiddenimports`、`datas`；③ 打包说明；④ README 子应用清单。spec 里子应用源码目录**同时**作为 hiddenimports 和 datas 被打进 exe（datas 那份是给 `_MEIPASS` 下运行时找文件用的），改包名/目录名会导致打包后运行时静默找不到模块。
+- **新增子应用要同步改四处**：① 在 `APP_SPECS` 登记（启动器导航项与打开按钮自动生成）并在 `APP_DETAILS` 补侧栏说明文案；② [build_exe.spec](build_exe.spec) 的 `pathex_list`、`hiddenimports`、`datas`；③ 打包说明；④ README 子应用清单。spec 里子应用源码目录**同时**作为 hiddenimports 和 datas 被打进 exe（datas 那份是给 `_MEIPASS` 下运行时找文件用的），改包名/目录名会导致打包后运行时静默找不到模块。
 - **frozen 双模式路径**：入口文件顶部必须在 import PyQt5 之前根据 `sys.frozen` 设置 `QT_PLUGIN_PATH`（打包态指向 `sys._MEIPASS`）；所有资源（config.json、样式、图标）定位同样分「开发态 `__file__` / 打包态 `sys._MEIPASS`」两条路。写新代码沿用这个分支模式。
 - **子应用必须包限定/相对导入**：压缩 `CompressPictures.*`、裁剪 `ImageCroppingApplication.*`、重命名 `ImageRenamingApplication.*` 已统一为包内相对导入，`sys.modules` 不再残留裸顶层模块名（`ui`/`core`/`utils`/`config_manager` 等）；禁止新增裸顶层同名包，否则会与已加载模块串包。
 - **压缩源码单一来源**：`Image_Compress_Application/CompressPictures/` 是压缩逻辑唯一源码；旧的重复副本 `Importing_Pictures_Into_Word/ImageConversionTools/` 已删除，改压缩逻辑只改这一处。

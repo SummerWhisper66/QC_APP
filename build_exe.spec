@@ -106,6 +106,8 @@ a = Analysis(
         *openpyxl_datas,
         # 背景图片
         ('Background_Image', 'Background_Image'),
+        # 启动器样式表（由 应用程序入口.py 从 _MEIPASS 加载）
+        ('launcher.qss', '.'),
         # 主程序图标文件
         ('icon', 'icon'),
         # 图标文件

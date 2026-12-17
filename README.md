@@ -70,7 +70,7 @@ python -m venv .conda
 
 注意事项：
 
-- `build_exe.spec` 是**源码**（不可忽略/删除）；新增子应用需同步修改四处：启动器按钮 + `APP_SPECS` 注册表、`build_exe.spec` 的 `pathex_list`/`hiddenimports`/`datas`、本 README 与打包说明。
+- `build_exe.spec` 是**源码**（不可忽略/删除）；新增子应用需同步修改四处：`APP_SPECS` 注册表（启动器导航项与打开按钮由注册表自动生成）并在 `APP_DETAILS` 补侧栏说明文案、`build_exe.spec` 的 `pathex_list`/`hiddenimports`/`datas`、本 README 与打包说明。
 - spec 里子应用源码目录同时作为 hiddenimports 和 datas 打入（datas 那份用于 `_MEIPASS` 下运行时找资源），改包名/目录名会导致打包后运行时静默找不到模块。
 - 历史曾在中文路径下打包导致 Qt 插件损坏，复发时见 [打包说明_中文路径问题.md](打包说明_中文路径问题.md)。
 
@@ -78,7 +78,8 @@ python -m venv .conda
 
 ```
 .
-├── 应用程序入口.py            # 启动器主程序（ApplicationLauncher + APP_SPECS 注册表）
+├── 应用程序入口.py            # 启动器主程序（ApplicationLauncher + APP_SPECS / APP_DETAILS）
+├── launcher.qss               # 启动器窗口样式（窗口级加载，打包时随 spec datas 复制）
 ├── build_exe.spec             # PyInstaller 打包配置
 ├── requirements.txt           # 统一依赖清单（PyQt5/Pillow/numpy/python-docx/lxml/openpyxl/psutil）
 ├── 启动应用程序.bat / .ps1     # 启动脚本（查找 .conda 解释器）
@@ -112,7 +113,7 @@ python -m venv .conda
 
 ### 现状架构
 
-- **启动器**（`应用程序入口.py`）：`ApplicationLauncher` 单一窗口；`APP_SPECS` 声明式注册表描述每个子应用的按钮标题、目录、模块与窗口类；`launch_app(name)` 统一负责加入 `sys.path`、`importlib` 动态导入、实例化窗口、复开切换置前、可选样式表加载。
+- **启动器**（`应用程序入口.py`）：`ApplicationLauncher` 单一窗口（左侧工具导航 + 右侧说明区）；`APP_SPECS` 声明式注册表描述每个子应用的标题、目录、模块与窗口类，`APP_DETAILS` 提供侧栏说明文案；`launch_app(name)` 统一负责加入 `sys.path`、`importlib` 动态导入、实例化窗口、复开切换置前、可选样式表加载；启动器样式由根目录 `launcher.qss` 通过窗口级 `setStyleSheet` 加载，不影响子应用。
 - **子应用**：7 个独立目录，各自含入口脚本、包目录、README、requirements，可单独运行也可被启动器加载；资源（图标/背景/样式/默认配置）随包存放，路径基于 `__file__`。
 - **打包**：PyInstaller onefile；`build_exe.spec` 用 `collect_all` 收集 PyQt5/Pillow/python-docx/openpyxl，子应用目录同时进入 pathex、hiddenimports、datas。
 

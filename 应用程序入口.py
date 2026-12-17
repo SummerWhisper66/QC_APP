@@ -31,9 +31,10 @@ else:
         pass
 
 from PyQt5.QtWidgets import (QApplication, QWidget, QPushButton, QVBoxLayout,
-                             QHBoxLayout, QLabel, QMessageBox)
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QPixmap, QIcon, QPalette, QBrush
+                             QHBoxLayout, QLabel, QMessageBox, QListWidget,
+                             QListWidgetItem, QFrame, QAbstractItemView)
+from PyQt5.QtCore import Qt, QEvent, QSize
+from PyQt5.QtGui import QPixmap, QIcon, QPalette, QBrush, QFontDatabase
 
 
 # 子应用注册表：新增子应用时在此登记，并同步 build_exe.spec 与打包说明
@@ -85,6 +86,61 @@ APP_SPECS = {
     },
 }
 
+# 启动器右侧说明区文案：键与 APP_SPECS 一致
+# label 沿用原启动器按钮文字（与 APP_SPECS 的 title 存在「压缩图片/图片压缩」等历史差异，不改 APP_SPECS）
+APP_DETAILS = {
+    'import_to_word': {
+        'label': '图片导入Word',
+        'desc': '把文件夹图片批量缩放后填入 Word 表格文档',
+        'note': '仅支持 PNG/JPG/JPEG；目标尺寸大于原图时不放大，只按原比例压缩',
+        'tip': '',
+    },
+    'import_to_excel': {
+        'label': '图片导入Excel',
+        'desc': '图片批量压缩后按行/列布局插入生成 Excel',
+        'note': '目标尺寸大于原图会被拒绝放大；勾选「强制压缩」可能使图片变形',
+        'tip': '处理耗时可能较长，期间请勿关闭程序',
+    },
+    'compress_image': {
+        'label': '压缩图片',
+        'desc': '批量压缩图片尺寸与文件大小到输出文件夹',
+        'note': '目标尺寸大于原图会提示改用放大工具；输出与输入同文件夹会覆盖原图',
+        'tip': '建议处理前备份原始图片',
+    },
+    'crop_image': {
+        'label': '裁剪图片',
+        'desc': '按尺寸或在画布选区批量裁剪图片到输出夹',
+        'note': '圆形等形状裁剪会把 JPEG 自动转为 PNG；输出同输入需确认覆盖',
+        'tip': '',
+    },
+    'rename_image': {
+        'label': '图片重命名',
+        'desc': '按排序规则给文件夹图片批量加前缀编号改名',
+        'note': '执行前可先「预览排序」确认；输入输出同文件夹时变为原地重命名',
+        'tip': '',
+    },
+    'word_to_word': {
+        'label': 'Word文档合并',
+        'desc': '把多个 Word 里的表格（含图片）合并进目标 Word',
+        'note': '源与目标须为 .docx；不含表格的源文档会被跳过',
+        'tip': '建议处理前备份目标文档',
+    },
+    'calculator': {
+        'label': '计算器工具',
+        'desc': '四则运算，另含比例、分数运算、多项求和窗口',
+        'note': '比例换算中比值必须为正数、除数不能为零',
+        'tip': '',
+    },
+}
+
+# launcher.qss 缺失时的最小兜底样式（保证界面仍可读可用，不崩溃）
+FALLBACK_QSS = (
+    'QFrame#launcherPanel { background-color: #FFFFFF; border: 1px solid #DCE0E5; '
+    'border-radius: 10px; }'
+    'QPushButton#primaryButton { background-color: #C2185B; color: #FFFFFF; '
+    'border-radius: 8px; min-height: 44px; }'
+)
+
 
 class ApplicationLauncher(QWidget):
     """应用程序启动器主窗口"""
@@ -92,6 +148,7 @@ class ApplicationLauncher(QWidget):
     def __init__(self):
         super().__init__()
         self.app_windows = {}  # 存储打开的应用程序窗口
+        self._background_path = None
         self.init_ui()
         self.center_window()
         self.apply_styles()
@@ -99,8 +156,9 @@ class ApplicationLauncher(QWidget):
     def init_ui(self):
         """初始化用户界面"""
         # 设置窗口属性
-        self.setWindowTitle("应用程序启动器")
-        self.setFixedSize(800, 600)
+        self.setWindowTitle("羊阳DIY盒子")
+        self.resize(900, 620)
+        self.setMinimumSize(820, 560)
 
         # 设置窗口图标
         icon_path = os.path.join(os.path.dirname(__file__), 'icon', '00002.png')
@@ -112,107 +170,147 @@ class ApplicationLauncher(QWidget):
         if os.path.exists(bg_path):
             self.set_background(bg_path)
 
-        # 创建按钮
+        # 创建控件与布局
         self.create_buttons()
-
-        # 创建布局
         self.create_layout()
+        self._apply_base_font()
+
+        # 键盘焦点顺序：侧栏 → 打开按钮 → 退出按钮
+        QWidget.setTabOrder(self.nav_list, self.primary_button)
+        QWidget.setTabOrder(self.primary_button, self.exit_button)
+
+        # 默认选中第一个工具（只选中并显示说明，不启动）
+        if self.nav_list.count() > 0:
+            self.nav_list.setCurrentRow(0)
 
     def create_buttons(self):
-        """创建所有应用程序启动按钮"""
-        # 第一行按钮
-        self.btn_import_to_word = QPushButton("图片导入Word")
-        self.btn_import_to_excel = QPushButton("图片导入Excel")
+        """创建侧栏导航列表、打开按钮与退出按钮"""
+        self.nav_list = QListWidget()
+        self.nav_list.setObjectName("navList")
+        self.nav_list.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.nav_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.nav_list.setFocusPolicy(Qt.StrongFocus)
+        for app_name, spec in APP_SPECS.items():
+            label = APP_DETAILS.get(app_name, {}).get('label', spec['title'])
+            item = QListWidgetItem(label)
+            item.setData(Qt.UserRole, app_name)
+            item.setSizeHint(QSize(0, 44))
+            self.nav_list.addItem(item)
+        self.nav_list.currentItemChanged.connect(self._on_current_item_changed)
+        self.nav_list.itemDoubleClicked.connect(self._on_item_double_clicked)
 
-        # 第二行按钮
-        self.btn_compress_image = QPushButton("压缩图片")
-        self.btn_crop_image = QPushButton("裁剪图片")
+        self.primary_button = QPushButton("打开")
+        self.primary_button.setObjectName("primaryButton")
+        self.primary_button.setMinimumWidth(220)
+        self.primary_button.clicked.connect(self._open_selected)
 
-        # 第三行按钮
-        self.btn_rename_image = QPushButton("图片重命名")
-        self.btn_word_to_word = QPushButton("Word文档合并")
-
-        # 第四行按钮
-        self.btn_calculator = QPushButton("计算器工具")
-        self.btn_exit = QPushButton("退出程序")
-
-        # 设置按钮大小
-        button_size = (150, 40)
-        for btn in [self.btn_import_to_word, self.btn_import_to_excel,
-                   self.btn_compress_image, self.btn_crop_image,
-                   self.btn_rename_image, self.btn_word_to_word,
-                   self.btn_calculator, self.btn_exit]:
-            btn.setFixedSize(*button_size)
-
-        # 设置工具提示
-        self.btn_compress_image.setToolTip("通过压缩转换图片比例，注意目标图片尺寸不可以大于实际图片尺寸")
-        self.btn_crop_image.setToolTip("通过裁剪转换图片比例，注意目标图片尺寸不可以大于实际图片尺寸")
-
-        # 绑定事件
-        self.btn_import_to_word.clicked.connect(lambda: self.launch_app('import_to_word'))
-        self.btn_import_to_excel.clicked.connect(lambda: self.launch_app('import_to_excel'))
-        self.btn_compress_image.clicked.connect(lambda: self.launch_app('compress_image'))
-        self.btn_crop_image.clicked.connect(lambda: self.launch_app('crop_image'))
-        self.btn_rename_image.clicked.connect(lambda: self.launch_app('rename_image'))
-        self.btn_word_to_word.clicked.connect(lambda: self.launch_app('word_to_word'))
-        self.btn_calculator.clicked.connect(lambda: self.launch_app('calculator'))
-        self.btn_exit.clicked.connect(self.exit_program)
+        self.exit_button = QPushButton("退出程序")
+        self.exit_button.setObjectName("exitButton")
+        self.exit_button.clicked.connect(self.exit_program)
 
     def create_layout(self):
-        """创建布局"""
-        layout = QVBoxLayout()
+        """创建「面板 + 侧栏 + 说明区 + 页脚」布局"""
+        root_layout = QVBoxLayout(self)
+        root_layout.setContentsMargins(24, 24, 24, 24)
+        root_layout.setSpacing(0)
 
-        # 第一行
-        row1 = QHBoxLayout()
-        row1.addWidget(self.btn_import_to_word)
-        row1.addSpacing(30)
-        row1.addWidget(self.btn_import_to_excel)
-        row1.setAlignment(Qt.AlignCenter)
+        self.panel = QFrame()
+        self.panel.setObjectName("launcherPanel")
+        panel_layout = QVBoxLayout(self.panel)
+        panel_layout.setContentsMargins(20, 20, 20, 20)
+        panel_layout.setSpacing(0)
 
-        # 第二行
-        row2 = QHBoxLayout()
-        row2.addWidget(self.btn_compress_image)
-        row2.addSpacing(30)
-        row2.addWidget(self.btn_crop_image)
-        row2.setAlignment(Qt.AlignCenter)
+        self.title_label = QLabel("羊阳DIY盒子")
+        self.title_label.setObjectName("titleLabel")
+        panel_layout.addWidget(self.title_label)
+        panel_layout.addSpacing(12)
 
-        # 第三行
-        row3 = QHBoxLayout()
-        row3.addWidget(self.btn_rename_image)
-        row3.addSpacing(30)
-        row3.addWidget(self.btn_word_to_word)
-        row3.setAlignment(Qt.AlignCenter)
+        divider = QFrame()
+        divider.setObjectName("headerDivider")
+        divider.setFrameShape(QFrame.NoFrame)
+        panel_layout.addWidget(divider)
+        panel_layout.addSpacing(16)
 
-        # 第四行
-        row4 = QHBoxLayout()
-        row4.addWidget(self.btn_calculator)
-        row4.addSpacing(30)
-        row4.addWidget(self.btn_exit)
-        row4.setAlignment(Qt.AlignCenter)
+        body_layout = QHBoxLayout()
+        body_layout.setSpacing(20)
+        self.nav_list.setFixedWidth(210)
+        body_layout.addWidget(self.nav_list)
 
-        # 添加到主布局
-        layout.addLayout(row1)
-        layout.addLayout(row2)
-        layout.addLayout(row3)
-        layout.addLayout(row4)
+        detail_layout = QVBoxLayout()
+        detail_layout.setSpacing(0)
 
-        # 底部版权信息
+        self.detail_title = QLabel()
+        self.detail_title.setObjectName("detailTitle")
+        self.detail_title.setTextFormat(Qt.PlainText)
+        detail_layout.addWidget(self.detail_title)
+        detail_layout.addSpacing(10)
+
+        self.detail_desc = QLabel()
+        self.detail_desc.setObjectName("detailDesc")
+        self.detail_desc.setTextFormat(Qt.PlainText)
+        self.detail_desc.setWordWrap(True)
+        detail_layout.addWidget(self.detail_desc)
+        detail_layout.addSpacing(12)
+
+        self.detail_note = QLabel()
+        self.detail_note.setObjectName("detailNote")
+        self.detail_note.setTextFormat(Qt.PlainText)
+        self.detail_note.setWordWrap(True)
+        detail_layout.addWidget(self.detail_note)
+        detail_layout.addSpacing(8)
+
+        self.detail_tip = QLabel()
+        self.detail_tip.setObjectName("detailTip")
+        self.detail_tip.setTextFormat(Qt.PlainText)
+        self.detail_tip.setWordWrap(True)
+        detail_layout.addWidget(self.detail_tip)
+        detail_layout.addStretch(1)
+
+        self.status_label = QLabel()
+        self.status_label.setObjectName("statusLabel")
+        self.status_label.setTextFormat(Qt.PlainText)
+        self.status_label.hide()
+        detail_layout.addWidget(self.status_label)
+        detail_layout.addSpacing(8)
+
+        button_row = QHBoxLayout()
+        button_row.addWidget(self.primary_button)
+        button_row.addStretch(1)
+        detail_layout.addLayout(button_row)
+
+        body_layout.addLayout(detail_layout, 1)
+        panel_layout.addLayout(body_layout, 1)
+        panel_layout.addSpacing(16)
+
         footer_layout = QHBoxLayout()
         footer_label = QLabel("Copyright: MiemieY | 2025.01.13")
-        footer_label.setAlignment(Qt.AlignLeft | Qt.AlignBottom)
+        footer_label.setObjectName("footerLabel")
         footer_layout.addWidget(footer_label)
-        footer_layout.addStretch()
+        footer_layout.addStretch(1)
+        footer_layout.addWidget(self.exit_button)
+        panel_layout.addLayout(footer_layout)
 
-        layout.addLayout(footer_layout)
-        self.setLayout(layout)
+        root_layout.addWidget(self.panel)
 
     def set_background(self, image_path):
-        """设置背景图片"""
-        palette = QPalette()
-        pixmap = QPixmap(image_path)
+        """设置背景图片（保留原 QPalette 铺满方式，窗口缩放时重新缩放铺满）"""
+        self._background_path = image_path
+        self._update_background()
+
+    def _update_background(self):
+        if not self._background_path:
+            return
+        pixmap = QPixmap(self._background_path)
+        if pixmap.isNull():
+            return
         pixmap = pixmap.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        palette = QPalette()
         palette.setBrush(QPalette.Background, QBrush(pixmap))
         self.setPalette(palette)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._update_background()
 
     def center_window(self):
         """将窗口居中显示"""
@@ -224,38 +322,87 @@ class ApplicationLauncher(QWidget):
         self.move(x_pos, y_pos)
 
     def apply_styles(self):
-        """应用按钮样式"""
-        button_style = '''
-            QPushButton {
-                background-color: rgba(255, 192, 203, 0.5);
-                color: white;
-                font-weight: bold;
-                border-radius: 10px;
-            }
-            QPushButton:hover {
-                background-color: #FF1493;
-            }
-        '''
+        """应用启动器样式（从 launcher.qss 加载，仅作用于启动器窗口自身）"""
+        self.setStyleSheet(self._load_qss())
 
-        exit_button_style = '''
-            QPushButton {
-                background-color: rgba(255, 255, 255, 0.3);
-                color: black;
-                font-weight: bold;
-                border-radius: 10px;
-            }
-            QPushButton:hover {
-                background-color: #FF1493;
-            }
-        '''
+    def _load_qss(self):
+        """读取 launcher.qss：兼容开发态（__file__）与打包态（sys._MEIPASS）"""
+        base_path = os.path.dirname(os.path.abspath(__file__))
+        if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+            base_path = sys._MEIPASS
+        qss_path = os.path.join(base_path, 'launcher.qss')
+        try:
+            with open(qss_path, 'r', encoding='utf-8') as f:
+                return f.read()
+        except OSError as e:
+            print(f"未找到启动器样式文件 {qss_path}，使用内置兜底样式: {e}")
+            return FALLBACK_QSS
 
-        for btn in [self.btn_import_to_word, self.btn_import_to_excel,
-                   self.btn_compress_image, self.btn_crop_image,
-                   self.btn_rename_image, self.btn_word_to_word,
-                   self.btn_calculator]:
-            btn.setStyleSheet(button_style)
+    def _apply_base_font(self):
+        """按可用性选择中文字族（不内置字体文件）"""
+        available = set(QFontDatabase().families())
+        for family in ("Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI"):
+            if family in available:
+                font = self.font()
+                font.setFamily(family)
+                self.setFont(font)
+                break
 
-        self.btn_exit.setStyleSheet(exit_button_style)
+    def _current_app_name(self):
+        item = self.nav_list.currentItem()
+        return item.data(Qt.UserRole) if item is not None else None
+
+    def select_app(self, app_name):
+        """按注册表键选中对应导航项（纯 UI 选中，不启动）"""
+        for row in range(self.nav_list.count()):
+            if self.nav_list.item(row).data(Qt.UserRole) == app_name:
+                self.nav_list.setCurrentRow(row)
+                return
+
+    def _on_current_item_changed(self, current, previous):
+        self._refresh_detail()
+
+    def _on_item_double_clicked(self, item):
+        self._open_selected()
+
+    def _open_selected(self):
+        """右侧主按钮：启动（或切换到）当前选中的子应用"""
+        app_name = self._current_app_name()
+        if not app_name:
+            return
+        self.launch_app(app_name)
+        win = self.app_windows.get(app_name)
+        if win is not None:
+            win.installEventFilter(self)
+        self._refresh_detail()
+
+    def eventFilter(self, obj, event):
+        """监听子窗口显示/隐藏/关闭，刷新「已打开」状态（只读监听，不改子窗口行为）"""
+        if event.type() in (QEvent.Hide, QEvent.Show, QEvent.Close):
+            if obj in self.app_windows.values():
+                self._refresh_detail()
+        return super().eventFilter(obj, event)
+
+    def _refresh_detail(self):
+        """刷新右侧说明区与「已打开」状态"""
+        app_name = self._current_app_name()
+        if app_name is None:
+            return
+        spec = APP_SPECS[app_name]
+        detail = APP_DETAILS.get(app_name, {})
+        label = detail.get('label', spec['title'])
+        self.detail_title.setText(label)
+        self.detail_desc.setText(detail.get('desc', ''))
+        note = detail.get('note', '')
+        self.detail_note.setText("注意：" + note if note else "")
+        tip = detail.get('tip', '')
+        self.detail_tip.setText("⚠ " + tip if tip else "")
+        self.detail_tip.setVisible(bool(tip))
+        win = self.app_windows.get(app_name)
+        opened = win is not None and win.isVisible()
+        self.status_label.setText("窗口已打开" if opened else "")
+        self.status_label.setVisible(opened)
+        self.primary_button.setText(("切换到 " if opened else "打开 ") + label)
 
     def close_app_window(self, app_name):
         """关闭指定的应用程序窗口"""
@@ -326,8 +473,10 @@ class ApplicationLauncher(QWidget):
 def main():
     """主函数"""
     try:
+        # 仅开启高分屏图片采样（让背景图/图标在缩放下更清晰，不改变窗口逻辑尺寸）
+        QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
         app = QApplication(sys.argv)
-        app.setApplicationName("应用程序启动器")
+        app.setApplicationName("羊阳DIY盒子")
         app.setApplicationVersion("1.0.0")
         app.setOrganizationName("MiemieY")
 

@@ -1,0 +1,148 @@
+/* 启动器界面样式（仅由 应用程序入口.py 加载到启动器窗口自身，不影响子应用）
+ *
+ * Token（改这里即全窗口生效）：
+ *   强调色   #C2185B 常态 / #AD1457 hover / #96134A pressed
+ *   文字     #1F2328 正文 / #5A6068 次级 / #A0A6AD 禁用
+ *   警示文字 #92400E
+ *   面板底   rgba(255,255,255,0.80)，描边 #DCE0E5，圆角 10px
+ *   侧栏底   rgba(247,248,249,0.40)
+ *   字号     标题 18 / 导航与正文 14 / 注意事项 13 / 辅助 12
+ */
+
+QFrame#launcherPanel {
+    background-color: rgba(255, 255, 255, 0.80);
+    border: 1px solid #DCE0E5;
+    border-radius: 10px;
+}
+
+QLabel#titleLabel {
+    color: #1F2328;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+QFrame#headerDivider {
+    background-color: #E4E7EA;
+    border: none;
+    min-height: 1px;
+    max-height: 1px;
+}
+
+QListWidget#navList {
+    background-color: rgba(247, 248, 249, 0.40);
+    border: 1px solid #E4E7EA;
+    border-radius: 8px;
+    padding: 6px;
+    color: #1F2328;
+    font-size: 14px;
+    outline: none;
+}
+
+QListWidget#navList:focus {
+    border: 2px solid #C2185B;
+    padding: 5px;
+}
+
+QListWidget#navList::item {
+    padding: 10px 12px;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    color: #1F2328;
+}
+
+QListWidget#navList::item:hover {
+    background-color: #EEF0F2;
+}
+
+QListWidget#navList::item:selected {
+    background-color: #FCE4EC;
+    color: #1F2328;
+    border-left: 3px solid #C2185B;
+    font-weight: 600;
+}
+
+QLabel#detailTitle {
+    color: #1F2328;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+QLabel#detailDesc {
+    color: #1F2328;
+    font-size: 14px;
+}
+
+QLabel#detailNote {
+    color: #5A6068;
+    font-size: 13px;
+}
+
+QLabel#detailTip {
+    color: #92400E;
+    font-size: 13px;
+}
+
+QLabel#statusLabel {
+    color: #5A6068;
+    font-size: 12px;
+}
+
+QLabel#footerLabel {
+    color: #5A6068;
+    font-size: 12px;
+}
+
+QPushButton#primaryButton {
+    background-color: #C2185B;
+    color: #FFFFFF;
+    border: 2px solid #C2185B;
+    border-radius: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton#primaryButton:hover {
+    background-color: #AD1457;
+    border-color: #AD1457;
+}
+
+QPushButton#primaryButton:pressed {
+    background-color: #96134A;
+    border-color: #96134A;
+}
+
+QPushButton#primaryButton:focus {
+    border: 2px solid #1F2328;
+}
+
+QPushButton#primaryButton:disabled {
+    background-color: #F0F1F3;
+    border-color: #F0F1F3;
+    color: #A0A6AD;
+}
+
+QPushButton#exitButton {
+    background-color: #FFFFFF;
+    color: #1F2328;
+    border: 2px solid #DCE0E5;
+    border-radius: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+}
+
+QPushButton#exitButton:hover {
+    background-color: #F5F6F7;
+    border-color: #C2185B;
+}
+
+QPushButton#exitButton:pressed {
+    background-color: #EEF0F2;
+}
+
+QPushButton#exitButton:focus {
+    border: 2px solid #C2185B;
+}

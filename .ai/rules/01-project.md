@@ -30,7 +30,7 @@
 
 ## 架构与项目特例
 - 同进程加载：启动器在单一 QApplication 内，子应用由 `APP_SPECS` 注册表声明、统一经 `launch_app(name)` 将子应用目录 `sys.path.insert(0, ...)` 后 `importlib` 动态导入主窗口类；不是多进程
-- 新增子应用必须同步改四处：启动器按钮 + `APP_SPECS` 登记、`build_exe.spec`（pathex_list / hiddenimports / datas）、打包说明、README 子应用清单
+- 新增子应用必须同步改四处：`APP_SPECS` 登记（导航自动生成）+ `APP_DETAILS` 文案、`build_exe.spec`（pathex_list / hiddenimports / datas）、打包说明、README 子应用清单
 - 路径双模式：资源定位与 `QT_PLUGIN_PATH` 必须区分开发态（`__file__`）与打包态（`sys.frozen` / `sys._MEIPASS`）
 - 包限定导入：压缩 `CompressPictures.*`、裁剪 `ImageCroppingApplication.*`、重命名 `ImageRenamingApplication.*` 均为包内相对导入；禁止新增裸顶层同名包（`ui`/`core`/`utils` 等）
 - 压缩源码单一来源：`Image_Compress_Application/CompressPictures/`（旧重复副本 `Importing_Pictures_Into_Word/ImageConversionTools/` 已删除）

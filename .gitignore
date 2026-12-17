@@ -41,6 +41,8 @@ dist/
 .vs/
 .vscode/
 .idea/
+# Claude Code 本地个人配置（settings.local.json 等，不入库）
+.claude/
 .mypy_cache/
 .ropeproject
 .spyderproject
