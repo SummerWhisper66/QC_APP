@@ -36,6 +36,9 @@ from PyQt5.QtWidgets import (QApplication, QWidget, QPushButton, QVBoxLayout,
 from PyQt5.QtCore import Qt, QEvent, QSize
 from PyQt5.QtGui import QPixmap, QIcon, QPalette, QBrush, QFontDatabase
 
+# 产品显示名/交付名的唯一来源（build_exe.spec、脚本、README 由 check_repo_consistency.py 校验一致）
+APP_NAME = "羊阳DIY盒子"
+
 
 # 子应用注册表：新增子应用时在此登记，并同步 build_exe.spec 与打包说明
 # dirs: 需要加入 sys.path 的子应用目录（相对项目根/打包后的 _MEIPASS）
@@ -156,7 +159,7 @@ class ApplicationLauncher(QWidget):
     def init_ui(self):
         """初始化用户界面"""
         # 设置窗口属性
-        self.setWindowTitle("羊阳DIY盒子")
+        self.setWindowTitle(APP_NAME)
         self.resize(900, 620)
         self.setMinimumSize(820, 560)
 
@@ -220,7 +223,7 @@ class ApplicationLauncher(QWidget):
         panel_layout.setContentsMargins(20, 20, 20, 20)
         panel_layout.setSpacing(0)
 
-        self.title_label = QLabel("羊阳DIY盒子")
+        self.title_label = QLabel(APP_NAME)
         self.title_label.setObjectName("titleLabel")
         panel_layout.addWidget(self.title_label)
         panel_layout.addSpacing(12)
@@ -329,7 +332,7 @@ class ApplicationLauncher(QWidget):
         self.setStyleSheet(self._load_qss())
 
     def _load_qss(self):
-        """读取 launcher.qss：兼容开发态（__file__）与打包态（sys._MEIPASS）"""
+        """读取 launcher.qss:兼容开发态(__file__)与打包态(sys._MEIPASS)"""
         base_path = os.path.dirname(os.path.abspath(__file__))
         if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
             base_path = getattr(sys, '_MEIPASS', base_path)
@@ -480,7 +483,7 @@ def main():
         # 仅开启高分屏图片采样（让背景图/图标在缩放下更清晰，不改变窗口逻辑尺寸）
         QApplication.setAttribute(Qt.ApplicationAttribute.AA_UseHighDpiPixmaps, True)
         app = QApplication(sys.argv)
-        app.setApplicationName("羊阳DIY盒子")
+        app.setApplicationName(APP_NAME)
         app.setApplicationVersion("1.0.0")
         app.setOrganizationName("MiemieY")
 

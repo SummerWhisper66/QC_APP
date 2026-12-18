@@ -74,6 +74,17 @@ python -m venv .conda
 - **子应用内部约定**：包内 `core/`（业务逻辑）、`ui/`（窗口/对话框，弹框单独成文件）、`utils/`（logger 等），持久化配置放包内 `config.json`，样式用 .qss/.css 或 Python 内嵌样式串。目录大小写不统一（`ui` vs `UI`、`main_window.py` vs `MainWindow.py`），改动时随应用就地保持一致，别顺手改名。
 - **Word 合并应用**（Word_To_Word_Application）有额外的场景规则文档 [.augment/rules/](Word_To_Word_Application/.augment/rules/)（场景一~八的匹配/插入策略）和其项目级约定：改完文件要更新其 README.md 的项目结构；不许动既有测试文档和核心配置。
 
+## 规则与执行手段
+
+| 规则（正文见 `.ai/rules/` 对应编号） | 执行手段（可运行检查） |
+|---|---|
+| 01 新增子应用同步改四处 | `.conda/python.exe scripts/check_repo_consistency.py` 校验 `APP_SPECS` ↔ `APP_DETAILS` ↔ `build_exe.spec`（`sub_app_modules`/`pathex_list`/`datas`/`hiddenimports`/`launcher.qss`）与目录存在 |
+| 项目命名/交付物统一（CLAUDE.md、README） | 同上：`应用程序入口.py` 的 `APP_NAME` 为唯一来源，校验 spec 的 `name`、打包脚本、README/打包说明/项目事实卡一致 |
+| 异步停止不得强杀（90 工作方式） | 同上：全仓 `.py` 禁止 `.terminate(` 调用（须协作式停止） |
+| 验证资产与忽略规则（32/45） | 同上：校验 `launcher.qss`、`pyrightconfig.json`、`.claude/skills/verify-yangyang-box/`、`.gitignore` 例外与 README 说明 |
+| 启动器改动后验证（32） | `.conda/python.exe .claude/skills/verify-yangyang-box/verify.py doctor` 与 `drive launcher-shell|open-and-switch|exit-box|keyboard-focus` |
+| 类型/参数错误（50/39） | `pyrightconfig.json`（Pylance `basic` 模式，关闭 strict 未知类型规则） |
+
 ## 其它约定
 
 - 交流用中文；仓库 git 提交历史实际为「中文 + YYMMDD 日期前缀」（如 `260105修复了...`），与模板规则"提交信息用英文"不符——沿用仓库现状或与用户确认。

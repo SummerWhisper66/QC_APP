@@ -81,6 +81,8 @@ python -m venv .conda
 ├── 应用程序入口.py            # 启动器主程序（ApplicationLauncher + APP_SPECS / APP_DETAILS）
 ├── launcher.qss               # 启动器窗口样式（窗口级加载，打包时随 spec datas 复制）
 ├── build_exe.spec             # PyInstaller 打包配置
+├── pyrightconfig.json         # Pylance/pyright 静态类型检查配置（basic 模式）
+├── scripts/check_repo_consistency.py  # 仓库一致性检查（注册表/打包/命名/线程停止/文档资产）
 ├── requirements.txt           # 统一依赖清单（PyQt5/Pillow/numpy/python-docx/lxml/openpyxl/psutil）
 ├── 启动应用程序.bat / .ps1     # 启动脚本（查找 .conda 解释器）
 ├── 打包应用程序.bat / .ps1     # 打包脚本
@@ -93,14 +95,23 @@ python -m venv .conda
 ├── Calculator_Tools/                 # ┘
 ├── Test/  测试用图片原图/             # 测试输入图片夹具
 ├── Background_Image/  icon/          # 启动器背景与图标资源
+├── .claude/skills/verify-yangyang-box/  # 启动器验证技能（verify.py + 功能地图；证据输出到 .verify-evidence/）
 └── .conda/                           # 本机虚拟环境（不入库，.gitignore 已忽略；新 clone 自行创建）
 ```
 
 子应用内部约定：包内 `core/`（业务逻辑）、`ui/`（窗口/对话框，弹框单独成文件）、`utils/`（logger 等），持久化配置放包内 `config.json`。各子应用内部一律使用**包限定或相对导入**，不得使用裸顶层模块名（详见「已知坑」）。
 
-## 测试
+## 测试与验证
 
-仓库没有统一的 pytest 套件。各子应用包内的 `*_TestCode/` 目录是可独立运行的手写测试/验证脚本，直接 `python <脚本>.py` 执行；`Test/` 与 `测试用图片原图/` 为输入图片夹具。
+仓库没有统一的 pytest 套件。
+
+- **启动器验证技能**：`.claude/skills/verify-yangyang-box/`（Qt offscreen + QtTest 驱动真实控件，保存截图与 `result.json` 证据）：
+  - `.conda/python.exe .claude/skills/verify-yangyang-box/verify.py doctor`：检查环境/离线插件/字体/证据目录；
+  - `.conda/python.exe .claude/skills/verify-yangyang-box/verify.py drive launcher-shell|open-and-switch|exit-box|keyboard-focus`；
+  - 证据写入 `.verify-evidence/<feature>-<时间戳>/`（已 gitignore，运行产物不入库）。
+- **子应用手写脚本**：各子应用包内的 `*_TestCode/` 目录可独立运行，直接 `python <脚本>.py` 执行；`Test/` 与 `测试用图片原图/` 为输入图片夹具。
+- **静态类型检查**：`pyrightconfig.json` 使用 Pylance `basic` 模式，关闭 strict 的未知类型规则；启用它的编辑器会按此配置检查。
+- **仓库一致性检查**：`.conda/python.exe scripts/check_repo_consistency.py`（校验 `APP_SPECS`↔`APP_DETAILS`↔`build_exe.spec`、`APP_NAME`/交付名、禁止 `QThread.terminate()`、验证与文档资产）；改动注册表、打包配置或名称后应运行。
 
 ## 已知坑
 
@@ -123,17 +134,27 @@ python -m venv .conda
 
 ### 本次已完成的优化
 
-1. **启动器样板去重**：7 个复制粘贴的 `launch_*` 方法合并为 `APP_SPECS` 注册表 + 统一 `launch_app()`，新增子应用从改 7 处逻辑降为登记一项 + 加按钮。
+1. **启动器样板去重**：7 个复制粘贴的 `launch_*` 方法合并为 `APP_SPECS` 注册表 + 统一 `launch_app()`，新增子应用从改 7 处逻辑降为在 `APP_SPECS` 登记一项并在 `APP_DETAILS` 补说明文案（导航项与打开按钮自动生成）。
 2. **模块命名空间隔离**：压缩/裁剪/重命名三个应用全部改为包内相对导入，裁剪与重命名补全包根 `__init__.py`；同步三处入口脚本、启动器与 `build_exe.spec`；消除 `sys.modules` 裸顶层名污染与跨应用串包风险。
 3. **清理重复副本**：删除无任何代码引用的 `Importing_Pictures_Into_Word/ImageConversionTools/`（旧压缩应用整份拷贝，仅 `style_manager.py` 有分叉），压缩核心恢复单一来源。
+
+### 近期更新（v2.0.0）
+
+- **更名与界面重构**：应用更名「羊阳DIY盒子」（窗口标题、面板标题、exe 文件名与脚本/文档同步）；启动器改为「左侧工具导航 + 右侧说明区」（单击选中、主按钮打开/切换、双击直达、只读「窗口已打开」状态、键盘焦点顺序），样式独立到 `launcher.qss`；补 `AA_UseHighDpiPixmaps`。
+- **协作式停止/取消**：重命名、裁剪、压缩、图片导入 Excel、Word 文档合并的停止逻辑改为协作式取消（移除 `QThread.terminate()`），停止后不再误报「处理完成」；相关窗口增加关闭前等待线程保护；Word 合并停止后不保存半成品目标文档。
+- **Word 合并修复**：多表格连续插入不再错位；加粗非 Heading 标题下的内容清除不再误删后续章节；模糊匹配的插入与清除保持一致；插入图片优先保持源文档原始宽高。
+- **其它缺陷修复**：计算器 √ 后接运算符自动补括号、退格同步表达式、比例帮助路径基于 `__file__`、比例除数为 0 报错；图片导入 Excel 空目录提示参数、跳过小图选项生效、默认文件名导入路径；压缩目录模式换格式扩展名、RGBA/P→JPEG 转换、目录处理异常不再被 `finally` 吞掉；重命名英文排序翻译键；Word 导入目录前缀误判（`out` 与 `out2`）；Excel/Word 合并入口 DPI 属性设置顺序；`build_exe.spec` 收集失败不再静默且 `sub_app_modules` 补齐 7 个包。
+- **验证与工程配置**：新增启动器离屏验证技能 `.claude/skills/verify-yangyang-box/` 与 `pyrightconfig.json`。
 
 ### 建议后续优化（未实施）
 
 1. **打包态可写数据目录**：冻结态（`sys.frozen`）下将各应用的 `config.json` 与日志目录改到 exe 同级目录或 `%APPDATA%`，开发态保持现状，解决 onefile 下配置/日志退出即逝的问题（涉及约 11 个 logger/config 文件）。
 2. **抽取子应用公共层**：7 套重复的日志初始化、配置读写、样式与对话框代码可收敛到共享包（如 `common/`）或应用基类，统一日志格式与配置 schema；需评估与「子应用可独立运行」及打包 spec 的兼容性。
-3. **统一入口与元信息**：各子应用入口对高 DPI、QApplication 属性、图标/样式加载的写法不一致，可收敛为统一启动函数。
-4. **自动化验证**：目前仅有 `*_TestCode/` 手写脚本。建议补充 pytest 冒烟用例（离屏实例化 7 个窗口、断言无裸顶层模块残留、启动器窗口复用）并接入 CI。
-5. **依赖与打包收敛**：`requirements.txt` 仅有下限约束，建议增加锁定版本清单；spec 的 hiddenimports 手写列表较长且易漏，可优先依赖自动收集并在打包后做导入校验。
+3. **统一入口与元信息**：Excel/Word 合并入口的高 DPI 属性顺序已统一到 `QApplication` 创建前，裁剪与启动器的高 DPI 策略仍不完全一致（裁剪设 `AA_EnableHighDpiScaling`，启动器只设 `AA_UseHighDpiPixmaps`），可进一步收敛为统一启动函数。
+4. **自动化验证**：启动器已有离屏验证技能（覆盖导航、打开/切换、退出、键盘焦点）与截图证据；7 个子应用的业务流程尚无脚本化冒烟（如离屏实例化、压缩/裁剪/合并核心回归），也未接入 CI。建议补充 pytest 冒烟用例并接入 CI。
+5. **依赖与打包收敛**：`requirements.txt` 仅有下限约束，建议增加锁定版本清单；spec 已对 `collect_all` 失败直接报错并补齐 `sub_app_modules`，但 hiddenimports 手写列表仍较长且易漏，可优先依赖自动收集并在打包后做导入校验。
+6. **Word 合并场景规则**：场景检测目前恒走场景一，与 `.augment/rules/` 中场景二/四的规则文档不完全一致，需要先确认规则与产品预期后再实现。
+7. **裁剪/压缩遗留**：裁剪未处理 EXIF 方向、自定义多边形拖动后蒙版偏移；压缩多图模式同名覆盖与输入=输出目录确认、取消时的排队任务粒度，建议后续单独评估。
 
 ## 文档索引
 
@@ -145,4 +166,5 @@ python -m venv .conda
 | [依赖包说明.md](依赖包说明.md) | 各依赖被哪些子应用使用 |
 | 各子应用目录下的 `README.md` | 单个工具的功能明细与更新日志 |
 | [Word_To_Word_Application/.augment/rules/](Word_To_Word_Application/.augment/rules/) | Word 合并的场景匹配/插入策略规则 |
+| [.claude/skills/verify-yangyang-box/SKILL.md](.claude/skills/verify-yangyang-box/SKILL.md) | 启动器离屏验证技能（doctor / drive 四个 feature，证据输出到 .verify-evidence/） |
 | [CLAUDE.md](CLAUDE.md) ＋ [.ai/rules/](.ai/rules/) | AI 协作规则与项目事实卡（规则唯一来源） |
